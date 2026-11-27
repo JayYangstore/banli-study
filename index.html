@@ -88,13 +88,9 @@ table.tt .cell.empty { color:var(--cell-empty-ink); font-weight:400; background:
 table.tt .cell:hover { border-color:var(--primary); }
 table.tt tr.special td.rowh { color:var(--primary); }
 /* 学科配色 */
-.s-语文{background:#FBEAEE;color:#9E2B45}.s-数学{background:#E4EEF8;color:#1A568C}
-.s-英语{background:#E3F7EE;color:#1B7A54}.s-科学{background:#EFF4E2;color:#5b7d1e}
-.s-体育{background:#FFF3DC;color:#A66A00}.s-美术{background:#F3EAFB;color:#6B3FA0}
-.s-音乐{background:#E8F4FB;color:#1B6E92}.s-道法{background:#FBEFF3;color:#8C3D57}
-.s-信息科技{background:#E6F6F7;color:#0F7C8A}.s-综合实践{background:#FFF0E8;color:#B45309}
-.s-心理{background:#F5EEFB;color:#7C3AED}.s-劳动{background:#F0F7E8;color:#4D7C0F}
-.s-课业辅导{background:#F1F5F9;color:#64748B}.s-课外{background:#FDF3E3;color:#A16207}
+/* 统一配色：只分 校内(蓝)/校外(橙) 两类 */
+.s-in{background:#E4EEF8;color:#1A568C}
+.s-out{background:#FDF3E3;color:#A16207}
 
 /* ===== 工具卡 ===== */
 .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; }
@@ -202,6 +198,7 @@ const TOOLS = [
   { id:'wordroot',  icon:'📚', name:'词根词典',  ds:'三上/三下/六上 · 真人发音', ic:'ic-violet', tag:'每天', url:'wordroot/板栗词根工具-三上.html' },
   { id:'mathgen',   icon:'✖️', name:'乘法出题',  ds:'竖式练习生成 · 可打印',      ic:'ic-amber',  tag:'打印', url:'print/math-gen.html' },
   { id:'exam',      icon:'🧪', name:'英语试卷',  ds:'期末水平卷 · 家长打印',      ic:'ic-rose',   tag:'打印', url:'print/exam-student.html' },
+  { id:'examgen',    icon:'🧬', name:'试卷生成器', ds:'3-6年级教材 · 期中期末 · 随机生成', ic:'ic-rose',   tag:'打印', url:'print/exam-gen.html' },
   { id:'draft',     icon:'📒', name:'作业本打印', ds:'田字/四线三格/草稿 11 种', ic:'ic-slate',  tag:'打印', url:'print/workbook.html' },
 ];
 
@@ -253,15 +250,15 @@ const DEFAULT_TT = {
   '0-3':'英语','1-3':'数学','2-3':'音乐','3-3':'科学','4-3':'音乐',
   '0-4':'体育与健康','1-4':'综合实践','2-4':'心理健康教育/班队（双）','3-4':'体育与健康','4-4':'劳动教育',
   '0-5':'道德与法治','1-5':'科学','2-5':'体育与健康','3-5':'数学','4-5':'体育与游戏',
-  '0-6':'信息科技','1-6':'体育与健康','2-6':'美术','3-6':'语文','4-6':'道德与法治',
+  '0-6':'信息科技','1-6':'体育与健康','2-6':'美术','3-6':'语文','4-6':'道德与法治','5-4':'架子鼓课 10:30-12:00',
   '0-fw':'基本课后服务（课业辅导）','1-fw':'基本课后服务（课业辅导）','2-fw':'基本课后服务（课业辅导）','3-fw':'基本课后服务（课业辅导）','4-fw':'基本课后服务（课业辅导）',
   '0-kw':'图形编程','1-kw':'围棋','2-kw':'象棋','3-kw':'自学数学','4-kw':'画画课',
-  '5-kw':'架子鼓课 10:30-12:00',
+  
 };
 let TT = Object.assign({}, DEFAULT_TT);
 const savedTT = store.get('wb_timetable');
 if (savedTT) { try { TT = JSON.parse(savedTT); } catch(e){} }
-function cls(v){ return CLS[v] || v || ''; }
+function cls(v){ if (v && (v.indexOf('画画')>=0 || v.indexOf('架子鼓')>=0)) return 'out'; return 'in'; }
 function renderTT(){
   const t = $('#tt');
   let h = '<tr><th></th>' + DAYS.map(d => '<th>' + d + '</th>').join('') + '</tr>';

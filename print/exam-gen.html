@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>英语试卷生成器</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC",sans-serif;background:#F1F5F9;color:#1e293b}
+.bar{background:#003976;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20}
+.bar h1{font-size:17px;flex:1}
+.bar button{border:none;background:rgba(255,255,255,.16);color:#fff;border-radius:10px;padding:8px 15px;font-size:14px;cursor:pointer}
+.bar .go{background:#2563EB!important;font-weight:700}
+.wrap{max-width:820px;margin:16px auto;padding:0 16px 50px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+label{font-size:12.5px;font-weight:700;color:#475569}
+.grades{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:6px}
+.grades button{border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 6px;font-size:13.5px;font-weight:700;cursor:pointer;color:#334155}
+.grades button.on{border-color:#003976;background:#e6eef8;color:#003976}
+.type{display:flex;gap:7px;margin-top:8px}
+.type button{flex:1;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px;font-size:13.5px;font-weight:700;cursor:pointer;color:#334155}
+.type button.on{border-color:#b45309;background:#fdf0e3;color:#b45309}
+.row{display:flex;gap:14px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.row .n{width:90px}
+.row input[type=number]{width:70px;border:1.5px solid #cbd5e1;border-radius:9px;padding:7px;font-size:14px}
+.btn{border:none;border-radius:10px;padding:11px 22px;font-size:15px;font-weight:700;cursor:pointer}
+.btn.primary{background:#003976;color:#fff}
+.btn.ghost{background:#eef2f7;color:#334155}
+.upload{border:2px dashed #cbd5e1;border-radius:12px;padding:16px;text-align:center;color:#64748b;cursor:pointer;margin-top:8px}
+.upload input{display:none}
+.upload.ok{border-color:#16a34a;background:#f0fdf4}
+.upload b{display:block;font-size:14px;color:#003976;margin-top:6px}
+.legend{font-size:12px;color:#64748b;margin-top:8px;line-height:1.6}
+.sheet{background:#fff;box-shadow:0 3px 14px rgba(0,0,0,.12);padding:20px;margin-top:8px}
+.sheet h2{text-align:center;font-size:18px;margin-bottom:3px;letter-spacing:2px}
+.sheet .meta{text-align:center;font-size:12px;color:#555;border-bottom:1.5px solid #000;padding-bottom:8px;margin-bottom:10px}
+.sheet .meta .info{display:flex;justify-content:space-between;margin-top:6px;font-size:12px}
+.part{font-size:15px;font-weight:800;margin:14px 0 6px;border-bottom:1px solid #000;padding-bottom:2px}
+.part small{font-weight:400;font-size:11px;color:#555;float:right}
+.sub{font-size:13px;font-weight:700;margin:10px 0 6px}
+.q{display:flex;gap:8px;margin:7px 0;font-size:14px;line-height:1.6}
+.q .idx{font-weight:700;min-width:22px}
+.q .blk{flex:1;border-bottom:1px solid #888;min-height:1.4em}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:2px 22px;font-size:13px;margin-left:30px}
+@media print{
+  .bar,.card,.legend{display:none!important}
+  body{background:#fff}
+  .wrap{max-width:100%;padding:0;margin:0}
+  .sheet{box-shadow:none;padding:12mm}
+  @page{size:A4;margin:12mm}
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <button onclick="location.href='../'">← 工作台</button>
+  <h1>🧪 英语试卷生成器</h1>
+  <button class="go" onclick="window.print()">🖨️ 打印 / PDF</button>
+</div>
+
+<div class="wrap">
+  <div class="card">
+    <label>① 选年级</label>
+    <div class="grades" id="grades"></div>
+    <label style="display:block;margin-top:12px">② 试卷类型</label>
+    <div class="type">
+      <button data-t="mid" class="on" onclick="setType('mid')">📖 期中（前半册）</button>
+      <button data-t="final" onclick="setType('final')">📚 期末（全册）</button>
+    </div>
+    <div class="row">
+      <span class="n"><label>每题组数</label></span>
+      <input type="number" id="num" value="5" min="2" max="8">
+      <button class="btn primary" onclick="generate()">🎲 生成试卷</button>
+      <button class="btn ghost" onclick="generate(true)">↻ 换一套</button>
+    </div>
+    <div class="legend">同一套按「换一套」会重新随机抽词，题可以反复换着做。打印/PDF 走右上角按钮（打印弹窗里选「存储为 PDF」）。</div>
+  </div>
+
+  <div class="card">
+    <label>③ 用自己教材的 PDF 补充词库（可选）</label>
+    <div class="upload" id="up" onclick="document.getElementById('upf').click()">
+      <input type="file" id="upf" accept="application/pdf" onchange="parsePdf(this)">
+      <span id="upstate">点击上传教材 PDF，自动提取生词加进词库（可先选好上面的年级）</span>
+      <b id="upres"></b>
+    </div>
+    <div class="legend">PDF 提取只做辅助：内置词库已含人教版 3-6 年级上/下册全部单词，直接选年级就能出题。</div>
+  </div>
+
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script src="exam_bank.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<script>
+const GRADES = Object.keys(window.EXAM_BANK);
+let curGrade = GRADES[0], curType = 'mid', customWords = {};
+const $ = s => document.querySelector(s);
+$('#grades').innerHTML = GRADES.map(g => '<button data-g="' + g + '" class="' + (g===curGrade?'on':'') + '">' + g + '</button>').join('');
+document.querySelectorAll('#grades button').forEach(b => b.onclick = () => {
+  curGrade = b.dataset.g;
+  document.querySelectorAll('#grades button').forEach(x => x.classList.toggle('on', x===b));
+});
+function setType(t){ curType = t; document.querySelectorAll('.type button').forEach(b=>b.classList.toggle('on', b.dataset.t===t)); }
+
+function wordPool(grade){
+  const base = window.EXAM_BANK[grade] || [];
+  const extra = customWords[grade] || [];
+  // 期中 = 前半，期末 = 全部
+  const src = curType === 'mid' ? base.slice(0, Math.ceil(base.length/2)) : base;
+  // 合并自定义词（去重）
+  const seen = new Set(src.map(w=>w.en.toLowerCase()));
+  const all = src.concat(extra.filter(w => !seen.has(w.en.toLowerCase())));
+  return all;
+}
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function generate(another){
+  const N = Math.max(2, Math.min(8, parseInt(document.getElementById('num').value)||5));
+  const pool = wordPool(curGrade);
+  if (!pool.length){ alert('这个词库是空的，先上传 PDF 或换年级'); return; }
+  // 抽词：A 组英译中/中译英，B 组首字母填空
+  const picks = shuffle(pool.slice()).slice(0, N*2);
+  const hd = picks.slice(0, N), vb = picks.slice(N, N*2);
+  const gradeCn = curGrade + '年级';
+  const today = new Date().toLocaleDateString('zh-CN');
+  let html = '<h2>三年级英语 · ' + (curType==='mid'?'期中':'期末') + '测试卷</h2>';
+  html += '<div class="meta">（人教版 · ' + curGrade + '） 姓名：______  班级：______  ' + today +
+    '<div class="info"><span>一、二、三大题任选一套（共 ' + N + ' 题/大题）</span><span>满分 100</span></div></div>';
+
+  // 第一大题 英译中
+  html += '<div class="part">一、写出下列单词的中文意思 <small>每题 4 分</small></div>';
+  hd.forEach((w,i) => html += '<div class="q"><span class="idx">' + (i+1) + '.</span><span>' + esc(w.en) + '</span><span class="blk"></span></div>');
+
+  // 第二大题 中译英
+  html += '<div class="part">二、根据中文写出英文单词 <small>每题 4 分</small></div>';
+  vb.forEach((w,i) => html += '<div class="q"><span class="idx">' + (i+1) + '.</span><span>' + esc(w.zh) + '</span><span class="blk"></span></div>');
+
+  // 第三大题 看词选义（选项）
+  html += '<div class="part">三、选出与下列英文最接近的中文意思 <small>每题 3 分</small></div>';
+  shuffle(pool.slice()).slice(0, N).forEach((w,i) => {
+    const wrongs = shuffle(pool.filter(x=>x.en!==w.en)).slice(0,3);
+    const opts = shuffle([w].concat(wrongs));
+    html += '<div class="q"><span class="idx">' + (i+1) + '.</span><span>' + esc(w.en) + '</span><span class="blk"></span></div>' +
+      '<div class="opts">' + opts.map((o,j) => '<div>' + String.fromCharCode(65+j) + '. ' + esc(o.zh) + '</div>').join('') + '</div>';
+  });
+
+  // 第四大题 首字母填空
+  html += '<div class="part">四、填入所缺字母，补全单词 <small>每题 3 分</small></div>';
+  shuffle(pool.slice()).slice(0, N).forEach((w,i) => {
+    const en = w.en;
+    html += '<div class="q"><span class="idx">' + (i+1) + '.</span><span>' + esc(en[0]) + '______  <small style="color:#666">' + esc(w.zh) + '</small></span><span class="blk"></span></div>';
+  });
+
+  $('#sheet').innerHTML = html;
+}
+
+// PDF 提取
+async function parsePdf(input){
+  const f = input.files[0];
+  if (!f) return;
+  $('#upstate').textContent = '正在解析 PDF…';
+  try {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+    const data = await f.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({data}).promise;
+    let text = '';
+    for (let p = 1; p <= pdf.numPages; p++){
+      const page = await pdf.getPage(p);
+      const tc = await page.getTextContent();
+      text += tc.items.map(it => it.str).join(' ') + ' ';
+    }
+    // 提取英文词（排除数字/单字母/太长的）
+    const words = text.match(/[A-Za-z][A-Za-z'-]{1,18}/g) || [];
+    const zhMap = {};
+    // 简单配对：英文词后面紧跟的中文块
+    const pairs = text.match(/([A-Za-z][A-Za-z'-]{1,18})\s+([\u4e00-\u9fff]{1,8})/g) || [];
+    pairs.forEach(pr => {
+      const m = pr.match(/([A-Za-z][A-Za-z'-]{1,18})\s+([\u4e00-\u9fff]{1,8})/);
+      if (m) zhMap[m[1].toLowerCase()] = m[2];
+    });
+    const uniq = {};
+    words.forEach(w => { if (w.length >= 3) uniq[w.toLowerCase()] = 1; });
+    const parsed = Object.keys(uniq).map(en => ({en, zh: zhMap[en] || ''}));
+    if (!customWords[curGrade]) customWords[curGrade] = [];
+    customWords[curGrade] = customWords[curGrade].concat(parsed);
+    $('#upres').textContent = '✓ 已提取 ' + parsed.length + ' 个生词，加入「' + curGrade + '」词库';
+    $('#upstate').textContent = '已导入：' + f.name + '（再点可替换）';
+    document.getElementById('up').classList.add('ok');
+    generate();
+  } catch(e){
+    $('#upres').textContent = '✗ 解析失败：' + e.message;
+  }
+}
+
+generate();
+</script>
+</body>
+</html>
