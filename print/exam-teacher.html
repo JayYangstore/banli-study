@@ -3,6 +3,14 @@
 <title>教师用卷 · 听力材料与参考答案</title>
 <style>
 @page { size: A4; margin: 13mm 14mm 12mm 14mm; }
+
+/* ===== 屏幕预览：A4 白纸居中，两侧留白（打印时仍按 @page 边距）===== */
+@media screen {
+  html { background:#E9EEF4; }
+  body { max-width:210mm; margin:0 auto; padding:16mm 14mm 22mm; background:#fff; box-shadow:0 3px 18px rgba(15,36,64,.14); min-height:100vh; }
+  #wb-bar { max-width:210mm; margin:0 auto; border-radius:0 0 10px 10px; }
+}
+
 * { box-sizing: border-box; }
 body { font-family: "PingFang SC","Songti SC","Times New Roman",serif; color:#000; font-size:11.5pt; line-height:1.8; margin:0; }
 .page-break { page-break-after: always; }

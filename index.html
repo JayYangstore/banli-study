@@ -5,25 +5,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>板栗学习台</title>
 <style>
-/* ================= 主题变量 ================= */
-:root{
-  --r:16px;
-}
-body[data-theme="jin"]{         /* 景泰蓝 #2775b6 + 橙 #ffa60f */
-  --bg:#F2F6FA; --card:#FFFFFF; --ink:#16283C; --sub:#64798F;
-  --primary:#2775b6; --primary-d:#1A568C; --primary-soft:#E3EFF9;
-  --accent:#ffa60f; --accent-soft:#FFF3DC;
-  --green:#28b77a; --green-soft:#E3F7EE;
-  --line:#DCE7F2; --nav-bg:linear-gradient(180deg,#1F5F96,#2775b6);
-  --hero:linear-gradient(120deg,#2775b6,#3D8FCC 55%,#28b77a);
-}
-body[data-theme="san"]{         /* 三角蓝 #2474b5 + 玫红 #ab4c62 */
+:root{ --r:16px; }
+
+/* ============ 主题 1：三角蓝（浅色）============ */
+body[data-theme="san"]{
   --bg:#F3F5F8; --card:#FFFFFF; --ink:#132030; --sub:#61748A;
   --primary:#2474b5; --primary-d:#003976; --primary-soft:#E4EEF8;
   --accent:#ab4c62; --accent-soft:#FBEAEE;
   --green:#5b7d1e; --green-soft:#EFF4E2;
   --line:#DCE3EC; --nav-bg:linear-gradient(180deg,#003976,#2474b5);
   --hero:linear-gradient(120deg,#003976,#2474b5 60%,#4c99dd);
+  --cell-empty:#F7FAFD; --cell-empty-ink:#A9BACB;
+}
+/* ============ 主题 2：炭黑×金（深色）============ */
+body[data-theme="coal"]{
+  --bg:#222831; --card:#2C313A; --ink:#EEEEEE; --sub:#A8B0BA;
+  --primary:#FFD369; --primary-d:#E7BC4D; --primary-soft:#3A4049;
+  --accent:#FFD369; --accent-soft:#3A4049;
+  --green:#7FD1A4; --green-soft:#2E3A38;
+  --line:#3A414C; --nav-bg:linear-gradient(180deg,#191E25,#222831);
+  --hero:linear-gradient(120deg,#2C313A,#393E46 65%,#4A5058);
+  --cell-empty:#333942; --cell-empty-ink:#7C8794;
+}
+/* ============ 主题 3：海军蓝×青绿（深色）============ */
+body[data-theme="navy"]{
+  --bg:#121858; --card:#232F72; --ink:#EEF3FF; --sub:#A6B6E6;
+  --primary:#36ADA3; --primary-d:#2A8F87; --primary-soft:#2C3A85;
+  --accent:#36ADA3; --accent-soft:#2C3A85;
+  --green:#36ADA3; --green-soft:#26437E;
+  --line:#2F578A; --nav-bg:linear-gradient(180deg,#0C1140,#121858);
+  --hero:linear-gradient(120deg,#232F72,#2F578A 60%,#36ADA3);
+  --cell-empty:#273271; --cell-empty-ink:#8FA3DA;
 }
 * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 html,body { height:100%; }
@@ -32,7 +44,7 @@ body { font-family:-apple-system,"PingFang SC",sans-serif; background:var(--bg);
 
 /* ================= 左侧导航 ================= */
 aside { width:200px; flex:none; background:var(--nav-bg); color:#fff; display:flex; flex-direction:column; padding:18px 12px; gap:4px; }
-aside .brand { display:flex; align-items:center; gap:9px; padding:4px 8px 16px; }
+aside .brand { display:flex; align-items:center; gap:9px; padding:4px 8px 14px; }
 aside .brand .logo { width:36px; height:36px; border-radius:11px; background:rgba(255,255,255,.18); display:flex; align-items:center; justify-content:center; font-size:19px; }
 aside .brand .t1 { font-size:15px; font-weight:800; line-height:1.2; }
 aside .brand .t2 { font-size:10.5px; opacity:.75; }
@@ -41,63 +53,63 @@ aside button.nav { border:none; background:transparent; color:rgba(255,255,255,.
 aside button.nav:hover { background:rgba(255,255,255,.10); }
 aside button.nav.on { background:#fff; color:var(--primary-d); font-weight:800; }
 aside .spacer { flex:1; }
-aside .theme-box { background:rgba(0,0,0,.16); border-radius:12px; padding:10px; }
+aside .theme-box { background:rgba(0,0,0,.20); border-radius:12px; padding:10px; }
 aside .theme-box .lbl { font-size:10.5px; opacity:.7; margin-bottom:7px; }
-aside .theme-box .btns { display:flex; gap:7px; }
-aside .theme-box button { flex:1; border:2px solid transparent; border-radius:9px; padding:7px 4px; font-size:11px; cursor:pointer; color:#fff; font-weight:700; }
-aside .theme-box button.t-jin { background:linear-gradient(90deg,#2775b6,#ffa60f); }
-aside .theme-box button.t-san { background:linear-gradient(90deg,#2474b5,#ab4c62); }
-aside .theme-box button.on { border-color:#fff; box-shadow:0 0 0 2px rgba(255,255,255,.35); }
+aside .theme-box .btns { display:flex; flex-direction:column; gap:6px; }
+aside .theme-box button { border:2px solid transparent; border-radius:9px; padding:7px 8px; font-size:11.5px; cursor:pointer; color:#fff; font-weight:700; text-align:left; }
+aside .theme-box button.t-san  { background:linear-gradient(90deg,#003976,#2474b5 70%,#4c99dd); }
+aside .theme-box button.t-coal { background:linear-gradient(90deg,#222831,#393E46 70%,#FFD369); }
+aside .theme-box button.t-navy { background:linear-gradient(90deg,#121858,#232F72 70%,#36ADA3); }
+aside .theme-box button.on { border-color:#fff; box-shadow:0 0 0 2px rgba(255,255,255,.30); }
 
 /* ================= 主区 ================= */
 main { flex:1; overflow-y:auto; min-width:0; }
-.wrap { max-width:980px; margin:0 auto; padding:20px 22px 40px; }
+.wrap { max-width:1060px; margin:0 auto; padding:20px 22px 40px; }
 .hero { background:var(--hero); border-radius:20px; color:#fff; padding:22px 24px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
 .hero h1 { font-size:24px; font-weight:800; }
-.hero .sub { font-size:13px; opacity:.9; margin-top:5px; }
+.hero .sub { font-size:13px; opacity:.92; margin-top:5px; }
 .hero .day { background:rgba(255,255,255,.20); border-radius:14px; padding:10px 16px; text-align:center; }
 .hero .day b { font-size:24px; display:block; line-height:1.1; }
 .hero .day span { font-size:11px; opacity:.9; }
-
 .sec { display:flex; align-items:center; gap:10px; margin:22px 0 10px; }
 .sec h2 { font-size:16px; font-weight:800; }
 .sec .hint { font-size:11.5px; color:var(--sub); }
 .sec .line { flex:1; height:1px; background:var(--line); }
+.panel { background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:14px; }
 
-.panel { background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:16px; }
-/* 课表 */
-table.tt { width:100%; border-collapse:separate; border-spacing:5px; }
-table.tt th { font-size:12px; color:var(--sub); font-weight:700; padding:2px 0; }
+/* ===== 课表 ===== */
+table.tt { width:100%; border-collapse:separate; border-spacing:4px; }
+table.tt th { font-size:12px; color:var(--sub); font-weight:800; padding:3px 0; }
 table.tt td { text-align:center; }
-table.tt td.rowh { font-size:11.5px; color:var(--sub); font-weight:700; white-space:nowrap; width:52px; }
-table.tt .cell { min-height:40px; border-radius:10px; background:var(--primary-soft); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; cursor:pointer; color:var(--primary-d); padding:4px 2px; border:1.5px dashed transparent; }
-table.tt .cell.empty { color:#A9BACB; font-weight:400; background:#F7FAFD; border-color:var(--line); }
+table.tt td.rowh { font-size:11px; color:var(--sub); font-weight:700; white-space:nowrap; width:74px; line-height:1.25; }
+table.tt td.rowh small { display:block; font-size:9.5px; opacity:.8; font-weight:400; }
+table.tt .cell { min-height:38px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:12.5px; font-weight:700; cursor:pointer; padding:4px 2px; border:1.5px dashed transparent; line-height:1.25; }
+table.tt .cell.empty { color:var(--cell-empty-ink); font-weight:400; background:var(--cell-empty); border-color:var(--line); }
 table.tt .cell:hover { border-color:var(--primary); }
-/* 学科配色（写实配色，和孩子课本一致） */
-.s-语文{background:#FBEAEE!important;color:#9E2B45!important}
-.s-数学{background:#E4EEF8!important;color:#1A568C!important}
-.s-英语{background:#E3F7EE!important;color:#1B7A54!important}
-.s-科学{background:#EFF4E2!important;color:#5b7d1e!important}
-.s-体育{background:#FFF3DC!important;color:#A66A00!important}
-.s-美术{background:#F3EAFB!important;color:#6B3FA0!important}
-.s-音乐{background:#E8F4FB!important;color:#1B6E92!important}
-.s-道法{background:#FBEFF3!important;color:#8C3D57!important}
-.s-其他{background:#EEF1F5!important;color:#52616F!important}
+table.tt tr.special td.rowh { color:var(--primary); }
+/* 学科配色 */
+.s-语文{background:#FBEAEE;color:#9E2B45}.s-数学{background:#E4EEF8;color:#1A568C}
+.s-英语{background:#E3F7EE;color:#1B7A54}.s-科学{background:#EFF4E2;color:#5b7d1e}
+.s-体育{background:#FFF3DC;color:#A66A00}.s-美术{background:#F3EAFB;color:#6B3FA0}
+.s-音乐{background:#E8F4FB;color:#1B6E92}.s-道法{background:#FBEFF3;color:#8C3D57}
+.s-信息科技{background:#E6F6F7;color:#0F7C8A}.s-综合实践{background:#FFF0E8;color:#B45309}
+.s-心理{background:#F5EEFB;color:#7C3AED}.s-劳动{background:#F0F7E8;color:#4D7C0F}
+.s-课业辅导{background:#F1F5F9;color:#64748B}.s-课外{background:#FDF3E3;color:#A16207}
 
-/* 工具卡 */
+/* ===== 工具卡 ===== */
 .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; }
 .tcard { background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:15px 15px 14px; cursor:pointer; position:relative; transition:transform .12s, box-shadow .15s, border-color .15s; }
-.tcard:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(23,58,94,.10); border-color:var(--primary); }
+.tcard:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(10,25,45,.16); border-color:var(--primary); }
 .tcard .ic { width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:21px; margin-bottom:9px; }
 .tcard .nm { font-size:15.5px; font-weight:800; }
 .tcard .ds { font-size:12px; color:var(--sub); margin-top:3px; line-height:1.45; }
-.tcard .tag { position:absolute; top:13px; right:13px; font-size:10px; padding:2px 8px; border-radius:999px; background:var(--primary-soft); color:var(--primary-d); font-weight:700; }
-.tcard .tag.print { background:var(--accent-soft); color:#A66A00; }
-.ic-blue{background:var(--primary-soft);color:var(--primary-d)} .ic-green{background:var(--green-soft);color:var(--green)}
-.ic-amber{background:var(--accent-soft);color:#A66A00} .ic-rose{background:#FBEAEE;color:#9E2B45}
-.ic-teal{background:#E0F3F5;color:#0F7C8A} .ic-violet{background:#EFEAFB;color:#5B3FA8} .ic-slate{background:#EDF1F5;color:#465A6E}
+.tcard .tag { position:absolute; top:13px; right:13px; font-size:10px; padding:2px 8px; border-radius:999px; background:var(--primary-soft); color:var(--primary-d); font-weight:800; }
+.tcard .tag.print { background:var(--accent-soft); color:var(--accent); }
+.ic-blue{background:#E4EEF8;color:#003976}.ic-green{background:#E3F7EE;color:#1B7A54}
+.ic-amber{background:#FDF3E3;color:#A16207}.ic-rose{background:#FBEAEE;color:#9E2B45}
+.ic-teal{background:#E0F3F5;color:#0F7C8A}.ic-violet{background:#EFEAFB;color:#5B3FA8}.ic-slate{background:#EDF1F5;color:#465A6E}
 
-/* ================= 工具视图 ================= */
+/* ===== 工具视图 ===== */
 #toolView { display:none; height:100%; flex-direction:column; }
 #toolView .tbar { background:var(--primary-d); color:#fff; padding:10px 14px; display:flex; align-items:center; gap:12px; flex:none; }
 #toolView .tbar button { border:none; background:rgba(255,255,255,.16); color:#fff; border-radius:10px; padding:8px 16px; font-size:14.5px; cursor:pointer; }
@@ -106,25 +118,28 @@ table.tt .cell:hover { border-color:var(--primary); }
 #toolView iframe { position:absolute; inset:0; width:100%; height:100%; border:none; }
 #vloading { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:#F1F5F9; color:#64748B; font-size:15px; z-index:2; }
 
-/* ================= 移动端 ================= */
-@media (max-width:760px){
+/* 手机 */
+@media (max-width:860px){
   .app { flex-direction:column; }
   aside { width:100%; flex-direction:row; align-items:center; padding:8px 10px; gap:2px; overflow-x:auto; }
-  aside .brand { padding:0 8px 0 2px; }
-  aside .brand .t2, aside .grp, aside .theme-box .lbl, aside .spacer { display:none; }
+  aside .brand { padding:0 8px 0 2px; } aside .brand .t2, aside .grp, aside .spacer { display:none; }
   aside button.nav { padding:8px 10px; font-size:13px; white-space:nowrap; width:auto; }
   aside button.nav span.nm2 { display:none; }
   aside .theme-box { background:transparent; padding:0; margin-left:auto; }
-  aside .theme-box .btns { gap:5px; }
-  .wrap { padding:14px 14px 30px; }
+  aside .theme-box .lbl { display:none; }
+  aside .theme-box .btns { flex-direction:row; gap:5px; }
+  aside .theme-box button { padding:6px 8px; font-size:10.5px; }
+  .wrap { padding:14px 12px 30px; }
   .hero h1 { font-size:20px; }
-  table.tt { border-spacing:3px; }
-  table.tt .cell { font-size:11.5px; min-height:36px; }
+  table.tt { border-spacing:2px; }
+  table.tt .cell { font-size:10.5px; min-height:34px; }
+  table.tt td.rowh { width:52px; font-size:9.5px; }
+  table.tt td.rowh small { display:none; }
   .cards { grid-template-columns:repeat(2,1fr); gap:10px; }
 }
 </style>
 </head>
-<body data-theme="jin">
+<body data-theme="san">
 <div class="app" id="appHome">
   <aside>
     <div class="brand">
@@ -143,10 +158,11 @@ table.tt .cell:hover { border-color:var(--primary); }
     <button class="nav" data-go="draft">📒 <span class="nm2">作业本</span></button>
     <div class="spacer"></div>
     <div class="theme-box">
-      <div class="lbl">配色</div>
+      <div class="lbl">配色（点选对比）</div>
       <div class="btns">
-        <button class="t-jin on" onclick="setTheme('jin')">景泰蓝</button>
-        <button class="t-san" onclick="setTheme('san')">三角蓝</button>
+        <button class="t-san on" onclick="setTheme('san')">三角蓝</button>
+        <button class="t-coal" onclick="setTheme('coal')">炭黑 × 金</button>
+        <button class="t-navy" onclick="setTheme('navy')">海军蓝 × 青绿</button>
       </div>
     </div>
   </aside>
@@ -161,10 +177,10 @@ table.tt .cell:hover { border-color:var(--primary); }
         <div class="day"><b id="dayNum">27</b><span id="dayWeek">周五</span></div>
       </div>
 
-      <div class="sec"><h2>📅 本周课表</h2><span class="hint">点格子填学科，再点一次可改</span><div class="line"></div></div>
+      <div class="sec"><h2>📅 本周课表</h2><span class="hint">点格子可改</span><div class="line"></div></div>
       <div class="panel"><table class="tt" id="tt"></table></div>
 
-      <div class="sec"><h2>🎒 学习工具</h2><span class="hint">点击进入</span><div class="line"></div></div>
+      <div class="sec"><h2>🎒 学习工具</h2><div class="line"></div></div>
       <div class="cards" id="cardsLearn"></div>
 
       <div class="sec"><h2>🖨️ 打印工具</h2><span class="hint">给家长用</span><div class="line"></div></div>
@@ -202,7 +218,7 @@ function setTheme(t){
   document.querySelectorAll('.theme-box button').forEach(b => b.classList.toggle('on', b.classList.contains('t-'+t)));
 }
 const _tp = new URLSearchParams(location.search).get('theme');
-setTheme(_tp || store.get('wb_theme') || 'jin');
+setTheme(_tp || store.get('wb_theme') || 'san');
 
 /* ===== 问候 ===== */
 (function(){
@@ -216,41 +232,68 @@ setTheme(_tp || store.get('wb_theme') || 'jin');
   $('#dayWeek').textContent = wk[d.getDay()];
 })();
 
-/* ===== 课表（点击填学科，存本机）===== */
-const SUBJECTS = ['语文','数学','英语','科学','体育','美术','音乐','道法','其他'];
-const DAYS = ['周一','周二','周三','周四','周五'];
-const PERIODS = 6;
-let TT = JSON.parse(store.get('wb_timetable') || '{}');
-function ttKey(d, p){ return d + '-' + p; }
+/* ===== 课表：板栗三年级上（来源：三年级上课程表0904_V3_选课预备.xlsx）===== */
+const DAYS = ['周一','周二','周三','周四','周五','周六','周日'];
+const SUBJECTS = ['语文','数学','英语','科学','体育','美术','音乐','道法','信息科技','综合实践','心理','劳动','课业辅导','课外'];
+const CLS = {
+  '体育与健康':'体育','体育与游戏':'体育','心理健康教育/班队（双）':'心理','心理':'心理',
+  '道德与法治':'道法','道法':'道法','劳动教育':'劳动','劳动':'劳动',
+  '基本课后服务（课业辅导）':'课业辅导','课业辅导':'课业辅导',
+  '图形编程':'课外','围棋':'课外','象棋':'课外','自学数学':'课外','画画课':'课外','架子鼓课':'课外'
+};
+const ROWS = [
+  { key:'1', label:'第1节' }, { key:'2', label:'第2节' }, { key:'3', label:'第3节' },
+  { key:'4', label:'第4节' }, { key:'5', label:'第5节' }, { key:'6', label:'第6节' },
+  { key:'fw', label:'课后服务', time:'16:10', special:true },
+  { key:'kw', label:'课外班',  time:'16:55', special:true },
+];
+const DEFAULT_TT = {
+  '0-1':'语文','1-1':'语文','2-1':'数学','3-1':'语文','4-1':'数学',
+  '0-2':'数学','1-2':'语文','2-2':'语文','3-2':'英语','4-2':'语文',
+  '0-3':'英语','1-3':'数学','2-3':'音乐','3-3':'科学','4-3':'音乐',
+  '0-4':'体育与健康','1-4':'综合实践','2-4':'心理健康教育/班队（双）','3-4':'体育与健康','4-4':'劳动教育',
+  '0-5':'道德与法治','1-5':'科学','2-5':'体育与健康','3-5':'数学','4-5':'体育与游戏',
+  '0-6':'信息科技','1-6':'体育与健康','2-6':'美术','3-6':'语文','4-6':'道德与法治',
+  '0-fw':'基本课后服务（课业辅导）','1-fw':'基本课后服务（课业辅导）','2-fw':'基本课后服务（课业辅导）','3-fw':'基本课后服务（课业辅导）','4-fw':'基本课后服务（课业辅导）',
+  '0-kw':'图形编程','1-kw':'围棋','2-kw':'象棋','3-kw':'自学数学','4-kw':'画画课',
+  '5-kw':'架子鼓课',
+};
+let TT = Object.assign({}, DEFAULT_TT);
+const savedTT = store.get('wb_timetable');
+if (savedTT) { try { TT = JSON.parse(savedTT); } catch(e){} }
+function cls(v){ return CLS[v] || v || ''; }
 function renderTT(){
   const t = $('#tt');
   let h = '<tr><th></th>' + DAYS.map(d => '<th>' + d + '</th>').join('') + '</tr>';
-  for (let p = 1; p <= PERIODS; p++){
-    h += '<tr><td class="rowh">第' + p + '节</td>';
+  ROWS.forEach(r => {
+    h += '<tr class="' + (r.special ? 'special' : '') + '"><td class="rowh">' + r.label + (r.time ? '<small>' + r.time + '</small>' : '') + '</td>';
     for (let d = 0; d < DAYS.length; d++){
-      const k = ttKey(d, p), v = TT[k] || '';
-      h += '<td><div class="cell ' + (v ? 's-' + v : 'empty') + '" data-k="' + k + '">' + (v || '＋') + '</div></td>';
+      const k = d + '-' + r.key, v = TT[k] || '';
+      h += '<td><div class="cell ' + (v ? 's-' + cls(v) : 'empty') + '" data-k="' + k + '">' + (v || '＋') + '</div></td>';
     }
     h += '</tr>';
-  }
+  });
   t.innerHTML = h;
-  t.querySelectorAll('.cell').forEach(c => c.onclick = () => pickSubject(c.dataset.k, c));
+  t.querySelectorAll('.cell').forEach(c => c.onclick = () => pickSubject(c.dataset.k));
 }
-function pickSubject(k, cell){
-  let cur = TT[k] || '';
+function pickSubject(k){
   const box = document.createElement('div');
-  box.style.cssText = 'position:fixed;inset:0;background:rgba(15,30,50,.45);z-index:99;display:flex;align-items:center;justify-content:center';
-  box.innerHTML = '<div style="background:#fff;border-radius:16px;padding:16px;max-width:340px;width:88%"><div style="font-size:14px;font-weight:800;margin-bottom:10px">选学科</div><div id="picks" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div><button id="clr" style="margin-top:12px;width:100%;border:none;background:#EEF2F7;border-radius:10px;padding:9px;font-size:13px;cursor:pointer">清空这一格</button></div>';
+  box.style.cssText = 'position:fixed;inset:0;background:rgba(10,20,35,.5);z-index:99;display:flex;align-items:center;justify-content:center;padding:16px';
+  box.innerHTML = '<div style="background:#fff;color:#132030;border-radius:16px;padding:16px;max-width:380px;width:100%;max-height:80vh;overflow:auto"><div style="font-size:14px;font-weight:800;margin-bottom:10px">选这一格的内容</div><div id="picks" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div><div style="display:flex;gap:8px;margin-top:12px"><button id="clr" style="flex:1;border:none;background:#EEF2F7;border-radius:10px;padding:9px;font-size:13px;cursor:pointer">清空</button><button id="rst" style="flex:1;border:none;background:#FDF3E3;border-radius:10px;padding:9px;font-size:13px;cursor:pointer">恢复默认课表</button></div></div>';
   document.body.appendChild(box);
   const picks = box.querySelector('#picks');
-  SUBJECTS.forEach(s => {
+  const EXTRA = ['图形编程','围棋','象棋','自学数学','画画课','架子鼓课','基本课后服务（课业辅导）','体育与游戏','心理健康教育/班队（双）','劳动教育','道德与法治','综合实践'];
+  const all = SUBJECTS.concat(EXTRA.filter(x => SUBJECTS.indexOf(x) < 0));
+  all.forEach(s => {
     const b = document.createElement('button');
-    b.textContent = s; b.className = 'cell s-' + s;
-    b.style.cssText = 'border:none;border-radius:10px;padding:10px 4px;font-size:13px;font-weight:700;cursor:pointer';
+    b.textContent = s;
+    b.className = 'cell s-' + cls(s);
+    b.style.cssText = 'border:none;border-radius:10px;padding:9px 4px;font-size:12px;font-weight:700;cursor:pointer';
     b.onclick = () => { TT[k] = s; store.set('wb_timetable', JSON.stringify(TT)); renderTT(); box.remove(); };
     picks.appendChild(b);
   });
   box.querySelector('#clr').onclick = () => { delete TT[k]; store.set('wb_timetable', JSON.stringify(TT)); renderTT(); box.remove(); };
+  box.querySelector('#rst').onclick = () => { TT = Object.assign({}, DEFAULT_TT); store.set('wb_timetable', JSON.stringify(TT)); renderTT(); box.remove(); };
   box.onclick = e => { if (e.target === box) box.remove(); };
 }
 renderTT();
@@ -289,7 +332,6 @@ function goHome(){
   document.querySelectorAll('aside .nav').forEach(b => b.classList.toggle('on', b.dataset.go === 'home'));
 }
 $('#frame').addEventListener('load', () => { $('#vloading').style.display = 'none'; clearTimeout(loadTimer); });
-
 document.querySelectorAll('aside .nav').forEach(b => {
   b.onclick = () => { const g = b.dataset.go; if (g === 'home') goHome(); else openTool(g); };
 });
