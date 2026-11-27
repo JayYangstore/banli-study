@@ -256,7 +256,7 @@ const DEFAULT_TT = {
   '0-6':'信息科技','1-6':'体育与健康','2-6':'美术','3-6':'语文','4-6':'道德与法治',
   '0-fw':'基本课后服务（课业辅导）','1-fw':'基本课后服务（课业辅导）','2-fw':'基本课后服务（课业辅导）','3-fw':'基本课后服务（课业辅导）','4-fw':'基本课后服务（课业辅导）',
   '0-kw':'图形编程','1-kw':'围棋','2-kw':'象棋','3-kw':'自学数学','4-kw':'画画课',
-  '5-kw':'架子鼓课',
+  '5-kw':'架子鼓课 10:30-12:00',
 };
 let TT = Object.assign({}, DEFAULT_TT);
 const savedTT = store.get('wb_timetable');
@@ -279,7 +279,7 @@ function renderTT(){
 function pickSubject(k){
   const box = document.createElement('div');
   box.style.cssText = 'position:fixed;inset:0;background:rgba(10,20,35,.5);z-index:99;display:flex;align-items:center;justify-content:center;padding:16px';
-  box.innerHTML = '<div style="background:#fff;color:#132030;border-radius:16px;padding:16px;max-width:380px;width:100%;max-height:80vh;overflow:auto"><div style="font-size:14px;font-weight:800;margin-bottom:10px">选这一格的内容</div><div id="picks" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div><div style="display:flex;gap:8px;margin-top:12px"><button id="clr" style="flex:1;border:none;background:#EEF2F7;border-radius:10px;padding:9px;font-size:13px;cursor:pointer">清空</button><button id="rst" style="flex:1;border:none;background:#FDF3E3;border-radius:10px;padding:9px;font-size:13px;cursor:pointer">恢复默认课表</button></div></div>';
+  box.innerHTML = '<div style="background:#fff;color:#132030;border-radius:16px;padding:16px;max-width:380px;width:100%;max-height:80vh;overflow:auto"><div style="font-size:14px;font-weight:800;margin-bottom:10px">选这一格的内容</div><div id="picks" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div><div style="display:flex;gap:8px;margin:11px 0 0"><input id="cust" placeholder="自定义，如 架子鼓课 10:30-12:00" style="flex:1;border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;font-size:13px;outline:none"><button id="custok" style="border:none;background:var(--primary);color:#fff;border-radius:10px;padding:9px 14px;font-size:13px;cursor:pointer;font-weight:700">填入</button></div><div style="display:flex;gap:8px;margin-top:8px"><button id="clr" style="flex:1;border:none;background:#EEF2F7;border-radius:10px;padding:9px;font-size:13px;cursor:pointer">清空</button><button id="rst" style="flex:1;border:none;background:#FDF3E3;border-radius:10px;padding:9px;font-size:13px;cursor:pointer">恢复默认课表</button></div></div>';
   document.body.appendChild(box);
   const picks = box.querySelector('#picks');
   const EXTRA = ['图形编程','围棋','象棋','自学数学','画画课','架子鼓课','基本课后服务（课业辅导）','体育与游戏','心理健康教育/班队（双）','劳动教育','道德与法治','综合实践'];
@@ -292,6 +292,11 @@ function pickSubject(k){
     b.onclick = () => { TT[k] = s; store.set('wb_timetable', JSON.stringify(TT)); renderTT(); box.remove(); };
     picks.appendChild(b);
   });
+  box.querySelector('#custok').onclick = () => {
+    const v = box.querySelector('#cust').value.trim();
+    if (v) { TT[k] = v; store.set('wb_timetable', JSON.stringify(TT)); renderTT(); box.remove(); }
+  };
+  box.querySelector('#cust').addEventListener('keydown', e => { if (e.key === 'Enter') box.querySelector('#custok').click(); });
   box.querySelector('#clr').onclick = () => { delete TT[k]; store.set('wb_timetable', JSON.stringify(TT)); renderTT(); box.remove(); };
   box.querySelector('#rst').onclick = () => { TT = Object.assign({}, DEFAULT_TT); store.set('wb_timetable', JSON.stringify(TT)); renderTT(); box.remove(); };
   box.onclick = e => { if (e.target === box) box.remove(); };
