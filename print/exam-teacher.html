@@ -51,6 +51,11 @@ table.diag th, table.diag td { border:1px solid #000; padding:5px 6px; vertical-
 table.diag th { background:#f0f0f0; font-weight:bold; }
 table.diag tr td:first-child { font-weight:700; white-space:nowrap; }
 </style></head><body>
+<div id="wb-bar" style="position:sticky;top:0;z-index:99;background:#0F2440;color:#fff;padding:11px 14px;display:flex;gap:12px;align-items:center;font-family:-apple-system,'PingFang SC',sans-serif">
+<button onclick="window.print()" style="border:none;background:#2563EB;color:#fff;border-radius:10px;padding:8px 16px;font-size:15px;font-weight:700;cursor:pointer">🖨️ 打印 / 生成 PDF</button>
+<span style="font-size:12px;color:#9DB6D8">打印弹窗里选「存储为 PDF」即可生成 PDF 文件</span></div>
+<style>@media print{ #wb-bar{display:none!important} }</style>
+
 <div class="exam-head"><h1>教 师 用 卷</h1>
 <div class="sub">三年级上册英语 期末水平测试卷 · 听力材料与参考答案</div></div>
 <h2 class="part">一、听力材料<span class="note">（每小题读两遍，语速放慢）</span></h2>

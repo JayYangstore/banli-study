@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小学生作业本/草稿本模板工具</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+<style>
+  :root {
+    --paper: #faf6ee;
+    --paper-edge: #ece4d3;
+    --ink: #2b2b2b;
+    --ink-soft: #6b6b6b;
+    --accent: #8b5a2b;
+    --handwriting: "楷体","Kaiti SC","STKaiti","Microsoft YaHei",serif;
+  }
+  html, body { background: #efe9dc; font-family: "PingFang SC","Microsoft YaHei",sans-serif; color: var(--ink); }
+
+  /* ============ 主界面（屏幕端） ============ */
+  .app { display: grid; grid-template-columns: 300px 1fr; min-height: 100vh; }
+  .sidebar {
+    background: var(--paper);
+    border-right: 1px dashed var(--paper-edge);
+    padding: 24px 18px;
+    overflow-y: auto;
+    max-height: 100vh;
+  }
+  .sidebar h1 { font-family: var(--handwriting); font-size: 22px; color: var(--accent); margin-bottom: 4px;}
+  .sidebar .sub { font-size: 12px; color: var(--ink-soft); margin-bottom: 18px;}
+  .nav-section { margin-bottom: 18px; }
+  .nav-section h2 { font-size: 12px; font-weight: 600; color: var(--ink-soft); letter-spacing: 1px; margin-bottom: 8px; padding-left: 4px;}
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; border-radius: 6px;
+    cursor: pointer; font-size: 14px; color: var(--ink);
+    transition: all .15s;
+  }
+  .nav-item:hover { background: rgba(139,90,43,.08); }
+  .nav-item.active { background: var(--accent); color: #fff; }
+  .nav-item i { width: 16px; text-align: center; opacity: .8;}
+
+  .canvas-wrap {
+    padding: 30px; overflow: auto;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .toolbar {
+    margin-bottom: 18px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+  }
+  .toolbar .ctl {
+    background: var(--paper); border: 1px solid var(--paper-edge); border-radius: 6px;
+    padding: 6px 12px; font-size: 13px; color: var(--ink);
+  }
+  .btn {
+    border: none; border-radius: 6px; padding: 8px 16px; font-size: 13px;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    transition: all .15s;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #6e4521; }
+  .btn-ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  .btn-ghost:hover { background: rgba(139,90,43,.08); }
+
+  /* ============ A4 纸张预览 ============ */
+  .page-a4 {
+    width: 210mm; min-height: 297mm;
+    background: #fff;
+    box-shadow: 0 4px 20px rgba(0,0,0,.08), 0 0 0 1px rgba(0,0,0,.04);
+    padding: 15mm;
+    position: relative;
+    margin-bottom: 30px;
+  }
+  .page-a4.multiple { margin-bottom: 0; }
+
+  /* ============ 田字格（米字格）============ */
+  .tian-grid { display: grid; width: 100%; height: 100%; }
+  .tian-cell {
+    border: 1px solid #333; position: relative;
+  }
+  .tian-cell::before, .tian-cell::after {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: 0;
+    pointer-events: none;
+  }
+  .tian-cell::before {
+    background: linear-gradient(to top right, transparent calc(50% - 0.5px), #aaa calc(50% - 0.5px), #aaa calc(50% + 0.5px), transparent calc(50% + 0.5px));
+  }
+  .tian-cell::after {
+    background: linear-gradient(to top left, transparent calc(50% - 0.5px), #aaa calc(50% - 0.5px), #aaa calc(50% + 0.5px), transparent calc(50% + 0.5px));
+  }
+
+  /* ============ 拼音本（三线格）============ */
+  .pinyin-cell {
+    border-bottom: 1px solid #333; border-top: 1px solid #333; position: relative;
+    margin-bottom: 12mm;
+  }
+  .pinyin-cell::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 50%;
+    border-top: 1px dashed #aaa;
+  }
+
+  /* ============ 英文本（四线格）============ */
+  .en-cell {
+    position: relative; margin-bottom: 10mm; height: 18mm;
+  }
+  .en-cell::before, .en-cell::after {
+    content: ""; position: absolute; left: 0; right: 0;
+    border-top: 1px solid #333;
+  }
+  .en-cell::before { top: 0; }
+  .en-cell::after  { bottom: 0; }
+  .en-mid {
+    position: absolute; left: 0; right: 0; top: 33%;
+    border-top: 1px dashed #aaa;
+  }
+  .en-mid-low {
+    position: absolute; left: 0; right: 0; top: 66%;
+    border-top: 1px dashed #aaa;
+  }
+
+  /* ============ 方格本 ============ */
+  .square-grid { display: grid; width: 100%; height: 100%; }
+  .square-cell { border: 1px solid #888; }
+
+  /* ============ 横线本 ============ */
+  .line-row {
+    border-bottom: 1px solid #888;
+    height: 9mm;
+  }
+
+  /* ============ 竖式计算纸 ============ */
+  .calc-col { display: grid; grid-template-columns: repeat(var(--cols, 4), 1fr); gap: 4mm; }
+  .calc-cell {
+    border: 1px solid #333; height: 28mm; position: relative; padding: 4px;
+  }
+  .calc-cell .op-row { border-bottom: 1px solid #333; height: 8mm; padding: 0 4px; display: flex; justify-content: space-between; font-size: 14pt; }
+  .calc-cell .space { height: 10mm; border-bottom: 0.5px dashed #888; }
+  .calc-cell .line { border-top: 1px solid #333; padding-top: 2px; }
+
+  /* ============ 答题卡 ============ */
+  .opt-row { display: flex; align-items: baseline; gap: 8mm; }
+  .opt-row span { font-size: 14pt; }
+
+  /* ============ 打印样式 ============ */
+  @media print {
+    @page { size: A4 portrait; margin: 0; }
+
+    /* 强制：html/body 必须是纯白 */
+    html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+
+    /* 所有非打印元素彻底消失，包括调试标签 */
+    .sidebar, .toolbar, .no-print, .debug-count {
+      display: none !important;
+    }
+
+    /* app/canvas-wrap 不参与视觉 */
+    .app { display: block !important; }
+    .canvas-wrap { padding: 0 !important; overflow: visible !important; display: block !important; }
+
+    /* 关键：用 CSS Grid 把所有 .page-a4 排成 N 行 × 1 列的长条，
+       每一行精确 297mm，打印引擎按行自然分页，永远不会有空白页 */
+    #pages {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    .page-a4 {
+      width: 210mm !important;
+      height: 297mm !important;
+      min-height: 297mm !important;
+      max-height: 297mm !important;
+      flex: 0 0 297mm !important;
+      box-sizing: border-box !important;
+      padding: 12mm !important;
+      margin: 0 !important;
+      box-shadow: none !important;
+      background: #fff !important;
+      overflow: hidden !important;
+      /* 不再用 page-break-after，让 flex 高度自然驱动分页 */
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+    }
+
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      color: #000 !important;
+      font-family: "Kaiti SC","STKaiti","SimSun","宋体",sans-serif !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- ============ 侧边栏 ============ -->
+  <aside class="sidebar no-print">
+    <h1>📒 作业本模板</h1>
+    <div class="sub">点选模板 → 实时预览 → 一键打印 / 另存 PDF</div>
+
+    <div class="nav-section">
+      <h2>语文</h2>
+      <div class="nav-item active" data-tpl="tian"><i class="fa fa-th-large"></i> 田字格</div>
+      <div class="nav-item" data-tpl="mizi"><i class="fa fa-th"></i> 米字格</div>
+      <div class="nav-item" data-tpl="pinyin"><i class="fa fa-pencil"></i> 拼音本（三线格）</div>
+    </div>
+
+    <div class="nav-section">
+      <h2>英文</h2>
+      <div class="nav-item" data-tpl="english"><i class="fa fa-font"></i> 英文本（四线格）</div>
+    </div>
+
+    <div class="nav-section">
+      <h2>方格/横线/草稿</h2>
+      <div class="nav-item" data-tpl="square"><i class="fa fa-th"></i> 方格本</div>
+      <div class="nav-item" data-tpl="lined"><i class="fa fa-align-justify"></i> 横线本</div>
+      <div class="nav-item" data-tpl="draft4"><i class="fa fa-th-large"></i> 草稿本 4 块</div>
+      <div class="nav-item" data-tpl="draft8"><i class="fa fa-th"></i> 草稿本 8 块</div>
+      <div class="nav-item" data-tpl="draftblank"><i class="fa fa-file-o"></i> 空白横线草稿</div>
+    </div>
+
+    <div class="nav-section">
+      <h2>数学</h2>
+      <div class="nav-item" data-tpl="vertical"><i class="fa fa-calculator"></i> 竖式计算纸</div>
+      <div class="nav-item" data-tpl="cuoti"><i class="fa fa-times-circle"></i> 错题记录本</div>
+    </div>
+  </aside>
+
+  <!-- ============ 主画布 ============ -->
+  <main class="canvas-wrap">
+    <div class="toolbar no-print">
+      <span class="ctl"><i class="fa fa-file-text-o"></i> 当前：<b id="curTpl">田字格</b></span>
+      <label class="ctl"><i class="fa fa-clone"></i> 页数
+        <input id="pageCount" type="number" min="1" max="20" value="1" style="width:50px;margin-left:6px;border:1px solid #ccc;border-radius:4px;padding:2px 6px;">
+      </label>
+      <label class="ctl"><i class="fa fa-text-height"></i> 格大小
+        <select id="cellSize" style="margin-left:6px;border:1px solid #ccc;border-radius:4px;padding:2px 6px;">
+          <option value="small">大格</option>
+          <option value="medium" selected>中格</option>
+          <option value="large">小格</option>
+        </select>
+      </label>
+      <button class="btn btn-primary" onclick="window.print()"><i class="fa fa-print"></i> 打印 / 另存 PDF</button>
+      <button class="btn btn-ghost" onclick="previewPage()"><i class="fa fa-eye"></i> 仅预览当前</button>
+    </div>
+
+    <div id="pages"></div>
+  </main>
+</div>
+
+<script>
+const TEMPLATES = {
+  tian: { name: '田字格', render: renderTian },
+  mizi: { name: '米字格', render: renderMizi },
+  pinyin: { name: '拼音本', render: renderPinyin },
+  english: { name: '英文本', render: renderEnglish },
+  square: { name: '方格本', render: renderSquare },
+  lined: { name: '横线本', render: renderLined },
+  draft4: { name: '草稿4块', render: renderDraft4 },
+  draft8: { name: '草稿8块', render: renderDraft8 },
+  draftblank: { name: '空白横线草稿', render: renderDraftBlank },
+  vertical: { name: '竖式计算纸', render: renderVertical },
+  cuoti: { name: '错题记录本', render: renderCuoti },
+};
+
+let curTpl = "tian";
+const cellSizes = { small: 18, medium: 14, large: 11 }; // mm
+
+function renderTian(page) {
+  const size = cellSizes[document.getElementById('cellSize').value];
+  const cols = Math.floor(180 / size);
+  const rows = Math.floor(267 / size);
+  let html = `<div class="tian-grid" style="grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},${size}mm);">`;
+  for (let i = 0; i < cols*rows; i++) html += '<div class="tian-cell"></div>';
+  html += '</div>';
+  page.innerHTML = html;
+}
+
+function renderMizi(page) {
+  // 米字格 = 田字 + 两条对角虚线
+  const size = cellSizes[document.getElementById('cellSize').value];
+  const cols = Math.floor(180 / size);
+  const rows = Math.floor(267 / size);
+  let html = `<div class="mizi-grid" style="display:grid;grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},${size}mm);">`;
+  for (let i = 0; i < cols*rows; i++) {
+    html += `<div style="border:1px solid #333;position:relative;">
+      <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;" preserveAspectRatio="none">
+        <line x1="0" y1="0" x2="100%" y2="100%" stroke="#aaa" stroke-dasharray="2,2" stroke-width="0.5"/>
+        <line x1="100%" y1="0" x2="0" y2="100%" stroke="#aaa" stroke-dasharray="2,2" stroke-width="0.5"/>
+        <line x1="50%" y1="0" x2="50%" y2="100%" stroke="#aaa" stroke-dasharray="2,2" stroke-width="0.5"/>
+        <line x1="0" y1="50%" x2="100%" y2="50%" stroke="#aaa" stroke-dasharray="2,2" stroke-width="0.5"/>
+      </svg>
+    </div>`;
+  }
+  html += '</div>';
+  page.innerHTML = html;
+}
+
+function renderPinyin(page) {
+  let html = '';
+  for (let i = 0; i < 14; i++) html += '<div class="pinyin-cell"></div>';
+  page.innerHTML = html;
+}
+
+function renderEnglish(page) {
+  let html = '';
+  for (let i = 0; i < 14; i++) {
+    html += `<div class="en-cell">
+      <div class="en-mid"></div>
+      <div class="en-mid-low"></div>
+    </div>`;
+  }
+  page.innerHTML = html;
+}
+
+function renderSquare(page) {
+  const size = 8;
+  const cols = Math.floor(180 / size);
+  const rows = Math.floor(267 / size);
+  let html = `<div class="square-grid" style="grid-template-columns:repeat(${cols},${size}mm);grid-template-rows:repeat(${rows},${size}mm);">`;
+  for (let i = 0; i < cols*rows; i++) html += '<div class="square-cell"></div>';
+  html += '</div>';
+  page.innerHTML = html;
+}
+
+function renderLined(page) {
+  let html = '';
+  for (let i = 0; i < 25; i++) html += '<div class="line-row"></div>';
+  page.innerHTML = html;
+}
+
+// ===== 草稿本：用 SVG 画线，跟 reportlab PDF 视觉一致 =====
+// A4 内可用区：180mm × 267mm（A4 减去上下左右各 15mm 边距）
+const A4_INNER_W = 180, A4_INNER_H = 267;
+
+function svgDraft(rows, cols) {
+  // 1px = 0.265mm (96 dpi), 但 SVG 用 mm 单位直接，1mm = 3.78px
+  // 用 viewBox "0 0 1800 2670" 表示 180mm × 267mm，1mm = 10 单位
+  const W = A4_INNER_W * 10, H = A4_INNER_H * 10;
+  const colW = W / cols, rowH = H / rows;
+  let lines = '';
+  // 外框实线
+  lines += `<rect x="0" y="0" width="${W}" height="${H}" fill="none" stroke="#000" stroke-width="3"/>`;
+  // 内部虚线切分
+  for (let i = 1; i < cols; i++) {
+    const x = i * colW;
+    lines += `<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="#000" stroke-width="1.5" stroke-dasharray="8,6"/>`;
+  }
+  for (let j = 1; j < rows; j++) {
+    const y = j * rowH;
+    lines += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="#000" stroke-width="1.5" stroke-dasharray="8,6"/>`;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:100%;display:block;">${lines}</svg>`;
+}
+
+function renderDraft4(page) {
+  page.innerHTML = svgDraft(2, 2); // 2行×2列
+}
+
+function renderDraft8(page) {
+  page.innerHTML = svgDraft(4, 2); // 4行×2列
+}
+
+function renderDraftBlank(page) {
+  // 横线 + 左侧装订虚线（也走 SVG，保证精度）
+  const W = A4_INNER_W * 10, H = A4_INNER_H * 10;
+  const lineGap = 90; // 每行 9mm = 90 单位
+  let lines = '';
+  // 左侧装订虚线
+  lines += `<line x1="150" y1="0" x2="150" y2="${H}" stroke="#000" stroke-width="1.5" stroke-dasharray="8,6"/>`;
+  // 横线
+  for (let y = 90; y < H; y += lineGap) {
+    lines += `<line x1="150" y1="${y}" x2="${W}" y2="${y}" stroke="#888" stroke-width="1"/>`;
+  }
+  page.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:100%;display:block;">${lines}</svg>`;
+}
+
+function renderVertical(page) {
+  // 竖式分区计算纸：A4 → 3列×3行 = 9 块，每块 5 条竖线（列竖式计算用）
+  const ROWS = 3, COLS = 3;
+  const cellW = A4_INNER_W / COLS;   // ≈ 60mm
+  const cellH = A4_INNER_H / ROWS;   // ≈ 89mm
+  const W = A4_INNER_W * 10, H = A4_INNER_H * 10;
+  const cW = cellW * 10, rH = cellH * 10;
+  let lines = '';
+
+  // 装订线（左侧粗实线）
+  lines += `<line x1="0" y1="0" x2="0" y2="${H}" stroke="#000" stroke-width="6"/>`;
+  // 外框
+  lines += `<rect x="0" y="0" width="${W}" height="${H}" fill="none" stroke="#000" stroke-width="3"/>`;
+
+  // 块间分隔（虚线）
+  for (let i = 1; i < COLS; i++) {
+    const x = i * cW;
+    lines += `<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="#555" stroke-width="2" stroke-dasharray="20,14"/>`;
+  }
+  for (let j = 1; j < ROWS; j++) {
+    const y = j * rH;
+    lines += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="#555" stroke-width="2" stroke-dasharray="20,14"/>`;
+  }
+
+  // 每块内部 5 条竖线（列竖式计算用），上下留 3mm 边距
+  const pad = 30;
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const x0 = c * cW;
+      const y0 = r * rH;
+      const innerW = cW - pad * 2;
+      for (let i = 1; i <= 5; i++) {
+        const x = x0 + pad + (innerW / 6) * i;
+        lines += `<line x1="${x}" y1="${y0 + pad}" x2="${x}" y2="${y0 + rH - pad}" stroke="#999" stroke-width="1.5" stroke-dasharray="8,10"/>`;
+      }
+    }
+  }
+
+  // 顶部字段（学校/姓名/学号）
+  let html = `<div style="font-family:var(--handwriting);height:100%;">`;
+  html += `<div style="display:flex;justify-content:space-between;font-size:11pt;color:#555;margin-bottom:2mm;">
+    <span>学校：__________</span><span>姓名：__________</span><span>学号：__________</span>
+  </div>`;
+  html += `<div style="height:calc(100% - 8mm);">`;
+  html += `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:100%;display:block;">${lines}</svg>`;
+  html += `</div></div>`;
+  page.innerHTML = html;
+}
+
+function renderCuoti(page) {
+  let html = `<div style="font-family:var(--handwriting);">
+    <div style="text-align:center;font-size:16pt;margin-bottom:6mm;"><b>错题记录本</b></div>
+    <div style="display:flex;gap:4mm;margin-bottom:6mm;font-size:12pt;">
+      <span>科目：____</span><span>日期：____</span><span>错题数：____</span>
+    </div>`;
+  for (let i = 1; i <= 4; i++) {
+    html += `<div style="border:1px solid #333;margin-bottom:5mm;padding:4mm;min-height:55mm;">
+      <div style="font-size:12pt;color:var(--ink-soft);margin-bottom:2mm;">第 ${i} 题 · 错误原因：_____________</div>
+      <div style="border-top:0.5px dashed #888;margin:2mm 0;padding-top:2mm;min-height:18mm;">原题：</div>
+      <div style="border-top:0.5px dashed #888;margin:2mm 0;padding-top:2mm;min-height:18mm;">正解：</div>
+    </div>`;
+  }
+  html += '</div>';
+  page.innerHTML = html;
+}
+
+function renderAll() {
+  const tpl = TEMPLATES[curTpl];
+  document.getElementById('curTpl').textContent = tpl.name;
+  const n = parseInt(document.getElementById('pageCount').value) || 1;
+  const wrap = document.getElementById('pages');
+  // 关键：每次重画前先彻底清空（包括文本节点），避免残留
+  while (wrap.firstChild) wrap.removeChild(wrap.firstChild);
+  // 调试用：右上角提示当前实际渲染了几页
+  let debugEl = document.getElementById('debugCount');
+  if (!debugEl) {
+    debugEl = document.createElement('div');
+    debugEl.id = 'debugCount';
+    debugEl.style.cssText = 'position:fixed;top:8px;right:8px;background:#fef3c7;border:1px solid #f59e0b;padding:4px 10px;border-radius:6px;font-size:12px;z-index:9999;font-family:monospace;';
+    debugEl.className = 'no-print debug-count';
+    document.body.appendChild(debugEl);
+  }
+  debugEl.textContent = `📄 当前页数：${n}（${tpl.name}）`;
+  for (let i = 0; i < n; i++) {
+    const page = document.createElement('div');
+    page.className = 'page-a4' + (i < n-1 ? ' multiple' : '');
+    page.dataset.page = i+1;
+    page.dataset.total = n;
+    tpl.render(page);
+    wrap.appendChild(page);
+  }
+}
+
+function previewPage() { renderAll(); window.scrollTo(0,0); }
+
+// 事件绑定
+document.querySelectorAll('.nav-item').forEach(el => {
+  el.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
+    el.classList.add('active');
+    curTpl = el.dataset.tpl;
+    renderAll();
+  });
+});
+document.getElementById('pageCount').addEventListener('change', renderAll);
+document.getElementById('cellSize').addEventListener('change', renderAll);
+
+// 初始化
+renderAll();
+</script>
+</body>
+</html>
