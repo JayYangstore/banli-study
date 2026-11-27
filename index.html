@@ -3,70 +3,125 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>📚 板栗学习工作台</title>
+<title>⚡ 板栗学习台</title>
 <style>
 * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 html,body { height:100%; }
-body { font-family:-apple-system,"PingFang SC",sans-serif; background:#F4F7FB; color:#26303B; display:flex; flex-direction:column; }
-header { background:linear-gradient(135deg,#2B6CB0,#4C9AFF); color:#fff; padding:12px 16px 0; flex:none; }
-header .row { display:flex; align-items:center; gap:10px; }
-header h1 { font-size:20px; font-weight:700; flex:1; }
-header .date { font-size:13px; opacity:.9; }
-.tabs { display:flex; gap:8px; margin-top:10px; overflow-x:auto; padding-bottom:0; }
-.tabs button { border:none; background:rgba(255,255,255,.22); color:#fff; padding:9px 18px; border-radius:12px 12px 0 0; font-size:15px; white-space:nowrap; cursor:pointer; }
-.tabs button.on { background:#F4F7FB; color:#2B6CB0; font-weight:800; }
-.frame-wrap { flex:1; position:relative; background:#fff; }
-iframe { position:absolute; inset:0; width:100%; height:100%; border:none; }
-.loading { position:absolute; inset:0; display:none; align-items:center; justify-content:center; background:#F4F7FB; font-size:15px; color:#7B8794; z-index:2; }
-.loading.show { display:flex; }
-@media (max-width:520px){ header h1{font-size:17px} .tabs button{font-size:14px;padding:8px 14px} }
+body { font-family:-apple-system,"PingFang SC",sans-serif; background:#0B1526; color:#E8EEF7; display:flex; flex-direction:column; }
+
+/* ===== 工具视图（iframe 全屏）===== */
+#view { display:none; flex-direction:column; height:100%; }
+#view .bar { background:#0F2440; color:#fff; padding:11px 14px; display:flex; align-items:center; gap:12px; flex:none; }
+#view .bar button { border:none; background:rgba(255,255,255,.14); color:#fff; border-radius:10px; padding:8px 16px; font-size:15px; cursor:pointer; }
+#view .bar h2 { font-size:17px; flex:1; }
+#view .frame-wrap { flex:1; position:relative; background:#fff; }
+#view iframe { position:absolute; inset:0; width:100%; height:100%; border:none; }
+#vloading { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:#F1F5F9; color:#64748B; font-size:15px; z-index:2; }
+
+/* ===== 首页 ===== */
+#home { flex:1; overflow-y:auto; padding:0 0 30px; }
+.hero { padding:26px 20px 18px; background:linear-gradient(160deg,#10294B 0%,#0B1526 70%); }
+.hero .hi { font-size:13px; color:#7FA6D9; letter-spacing:1px; }
+.hero h1 { font-size:26px; font-weight:800; margin-top:4px; }
+.hero .date { font-size:13px; color:#9DB6D8; margin-top:6px; }
+.sec { padding:8px 20px; font-size:13px; color:#7FA6D9; letter-spacing:2px; margin-top:10px; }
+.cards { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; padding:10px 16px; }
+@media (min-width:820px){ .cards { grid-template-columns:repeat(4,1fr); } .hero{padding:30px 40px 18px} .sec{padding:8px 44px} .cards{padding:10px 38px} }
+.card { background:#12233D; border:1px solid #1E3A5F; border-radius:18px; padding:16px 14px; cursor:pointer; transition:transform .12s, border-color .12s; position:relative; }
+.card:active { transform:scale(.97); }
+.card:hover { border-color:#2E5E96; }
+.card .ic { width:44px; height:44px; border-radius:13px; display:flex; align-items:center; justify-content:center; font-size:22px; margin-bottom:10px; }
+.card .nm { font-size:16px; font-weight:700; color:#F1F6FC; }
+.card .ds { font-size:12px; color:#8AA5C8; margin-top:3px; line-height:1.45; }
+.card .tag { position:absolute; top:12px; right:12px; font-size:10px; padding:2px 7px; border-radius:999px; background:#0B1526; color:#7FA6D9; border:1px solid #1E3A5F; }
+.c-blue  .ic{background:#123A6E} .c-cyan .ic{background:#0E3D4D} .c-green .ic{background:#0E3D2E}
+.c-indigo .ic{background:#242A6E} .c-orange .ic{background:#4A2A0E} .c-red .ic{background:#451418} .c-slate .ic{background:#1C2A3D}
+.foot { text-align:center; font-size:11px; color:#4A6285; margin-top:22px; }
 </style>
 </head>
 <body>
-<header>
-  <div class="row">
-    <h1>📚 板栗学习工作台</h1>
-    <span class="date" id="date"></span>
+
+<div id="home">
+  <div class="hero">
+    <div class="hi">板栗的学习工作台</div>
+    <h1>⚡ 今天学什么</h1>
+    <div class="date" id="date"></div>
   </div>
-  <div class="tabs" id="tabs"></div>
-</header>
-<div class="frame-wrap">
-  <div class="loading" id="loading">加载中…</div>
-  <iframe id="frame" title="tool"></iframe>
+  <div class="sec">每 天 学 习</div>
+  <div class="cards" id="cardsDaily"></div>
+  <div class="sec">练 习 · 打 印</div>
+  <div class="cards" id="cardsPrint"></div>
+  <div class="foot">进度自动保存在本机 · iPad 可「添加到主屏幕」当 App 用</div>
 </div>
+
+<div id="view">
+  <div class="bar">
+    <button onclick="goHome()">← 返回</button>
+    <h2 id="vtitle"></h2>
+  </div>
+  <div class="frame-wrap">
+    <div id="vloading">加载中…（第一次打开会慢一点）</div>
+    <iframe id="frame" title="tool"></iframe>
+  </div>
+</div>
+
 <script>
 const TOOLS = [
-  { id:'homework',  icon:'📝', name:'今日作业',  url:'https://jayyangstore.github.io/banli-homework/' },
-  { id:'math',      icon:'➗', name:'数学闯关',  url:'https://jayyangstore.github.io/jw-l3-homework/' },
-  { id:'dictation', icon:'🔤', name:'英语听写',  url:'https://jayyangstore.github.io/dictation/' },
-  { id:'wordroot',  icon:'📚', name:'词根词典',  url:'wordroot/板栗词根工具-三上.html' },
+  { id:'homework',  icon:'📝', name:'今日作业',  ds:'作业登记 · 日常打卡',        color:'c-blue',   tag:'每天', url:'https://jayyangstore.github.io/banli-homework/' },
+  { id:'math',      icon:'➗', name:'数学闯关',  ds:'台阶闯关 · 843 题自动判分',  color:'c-cyan',   tag:'每天', url:'https://jayyangstore.github.io/jw-l3-homework/' },
+  { id:'dictation', icon:'🔤', name:'英语听写',  ds:'三上课本词 · 听写练习',      color:'c-green',  tag:'每天', url:'https://jayyangstore.github.io/dictation/' },
+  { id:'wordroot',  icon:'📚', name:'词根词典',  ds:'词根家族 · 真人发音',        color:'c-indigo', tag:'每天', url:'wordroot/板栗词根工具-三上.html' },
+  { id:'mathgen',   icon:'✖️', name:'乘法出题',  ds:'竖式练习生成 · 可打印',      color:'c-orange', tag:'打印', url:'print/math-gen.html' },
+  { id:'exam',      icon:'🧪', name:'英语试卷',  ds:'期末水平卷 · 家长打印',      color:'c-red',    tag:'打印', url:'print/exam-student.html' },
+  { id:'draft',     icon:'📄', name:'草稿纸',    ds:'方格 / 竖式 / 空白 · 打印',  color:'c-slate',  tag:'打印', url:'print/draft.html' },
 ];
-const TAB_KEY = 'wb_tab';   // 工作台自己的键，与子工具（banli_/jw_/dict_/bl_）不冲突
+
+// localStorage 安全封装：无痕模式/权限受限时不抛异常中断（之前点击没反应的根因）
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} },
+};
 const $ = s => document.querySelector(s);
+$('#date').textContent = new Date().toLocaleDateString('zh-CN',{ month:'long', day:'numeric', weekday:'long' }) + ' · 加油';
 
-$('#date').textContent = new Date().toLocaleDateString('zh-CN', { month:'long', day:'numeric', weekday:'long' });
-
-const tabsEl = $('#tabs');
-TOOLS.forEach(t => {
-  const b = document.createElement('button');
-  b.textContent = t.icon + ' ' + t.name;
-  b.dataset.id = t.id;
-  b.onclick = () => openTool(t.id);
-  tabsEl.appendChild(b);
-});
-
-function openTool(id){
-  const t = TOOLS.find(x => x.id === id) || TOOLS[0];
-  localStorage.setItem(TAB_KEY, t.id);
-  tabsEl.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.id === t.id));
-  const loading = $('#loading');
-  loading.textContent = '加载 ' + t.name + '…';
-  loading.classList.add('show');
-  $('#frame').src = t.url;
+function makeCard(t){
+  const d = document.createElement('div');
+  d.className = 'card ' + t.color;
+  d.innerHTML = `<span class="tag">${t.tag}</span><div class="ic">${t.icon}</div><div class="nm">${t.name}</div><div class="ds">${t.ds}</div>`;
+  d.onclick = () => openTool(t.id);
+  return d;
 }
-$('#frame').addEventListener('load', () => $('#loading').classList.remove('show'));
+TOOLS.slice(0,4).forEach(t => $('#cardsDaily').appendChild(makeCard(t)));
+TOOLS.slice(4).forEach(t => $('#cardsPrint').appendChild(makeCard(t)));
 
-openTool(localStorage.getItem(TAB_KEY) || 'homework');
+let loadTimer = null;
+function openTool(id){
+  const t = TOOLS.find(x => x.id === id);
+  if (!t) return;
+  store.set('wb_tab', id);
+  $('#vtitle').textContent = t.icon + ' ' + t.name;
+  $('#home').style.display = 'none';
+  $('#view').style.display = 'flex';
+  $('#vloading').style.display = 'flex';
+  $('#frame').src = t.url;
+  clearTimeout(loadTimer);
+  loadTimer = setTimeout(() => { $('#vloading').style.display = 'none'; }, 9000);  // 加载慢兜底
+}
+function goHome(){
+  clearTimeout(loadTimer);
+  $('#view').style.display = 'none';
+  $('#home').style.display = 'block';
+  $('#frame').src = 'about:blank';
+}
+$('#frame').addEventListener('load', () => { $('#vloading').style.display = 'none'; clearTimeout(loadTimer); });
+
+// 上次用的工具卡加高亮边框提示
+const last = store.get('wb_tab');
+if (last) {
+  const i = TOOLS.findIndex(x => x.id === last);
+  const cards = document.querySelectorAll('.card');
+  if (i >= 0 && cards[i]) cards[i].style.borderColor = '#3B82F6';
+}
 </script>
 </body>
 </html>

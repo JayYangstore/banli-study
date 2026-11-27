@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>乘法竖式练习生成器</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #6B4FD9;
+      --primary-hover: #5A3FC8;
+      --primary-light: #F0EAFF;
+      --accent: #FF8C42;
+      --success: #34A853;
+      --success-hover: #2D9249;
+      --text: #2D3748;
+      --text-light: #718096;
+      --bg: #F0F4F8;
+      --card: #FFFFFF;
+      --border: #E2E8F0;
+      --shadow: 0 2px 12px rgba(0,0,0,0.08);
+      --shadow-lg: 0 8px 30px rgba(0,0,0,0.12);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ========== Screen UI ========== */
+    .screen-ui .app-header {
+      background: linear-gradient(135deg, var(--primary) 0%, #8B6FE0 100%);
+      color: #fff;
+      padding: 20px 32px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(107,79,217,0.3);
+    }
+
+    .screen-ui .app-header h1 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+
+    .screen-ui .app-header p {
+      font-size: 13px;
+      opacity: 0.85;
+      margin-top: 4px;
+      font-weight: 300;
+    }
+
+    .screen-ui .app-container {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 24px;
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+    }
+
+    /* ========== Settings Panel ========== */
+    .settings-panel {
+      width: 300px;
+      flex-shrink: 0;
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 24px;
+    }
+
+    .settings-panel h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--primary-light);
+    }
+
+    .setting-group {
+      margin-bottom: 18px;
+    }
+
+    .setting-group label.group-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-light);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .setting-group input[type="number"] {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-family: var(--font);
+      color: var(--text);
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    .setting-group input[type="number"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    .row-inputs {
+      display: flex;
+      gap: 12px;
+    }
+
+    .row-inputs .input-item {
+      flex: 1;
+    }
+
+    .row-inputs .input-item label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-light);
+      margin-bottom: 4px;
+    }
+
+    .row-inputs .input-item input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-family: var(--font);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .row-inputs .input-item input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0;
+    }
+
+    .toggle-row span {
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .op-toggle {
+      display: flex;
+      gap: 6px;
+    }
+
+    .op-btn {
+      flex: 1;
+      padding: 8px 12px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: var(--text);
+    }
+
+    .op-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .op-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+    }
+
+    .toggle-switch input { display: none; }
+
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background: var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .toggle-slider::before {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.3s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+
+    .toggle-switch input:checked + .toggle-slider {
+      background: var(--primary);
+    }
+
+    .toggle-switch input:checked + .toggle-slider::before {
+      transform: translateX(20px);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 500;
+      font-family: var(--font);
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: var(--success);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--success-hover); }
+
+    .btn-secondary {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .btn-secondary:hover { background: #E5DCFB; }
+
+    .btn-accent {
+      background: #FFF3E8;
+      color: var(--accent);
+    }
+    .btn-accent:hover { background: #FFE8D5; }
+
+    /* ========== Preview Area ========== */
+    .preview-area {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .preview-placeholder {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 60px 24px;
+      text-align: center;
+      color: var(--text-light);
+    }
+
+    .preview-placeholder .icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      opacity: 0.4;
+    }
+
+    .preview-placeholder p {
+      font-size: 15px;
+    }
+
+    .preview-pages {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .preview-page-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .preview-page-header {
+      background: var(--primary-light);
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--primary);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .preview-page-body {
+      padding: 16px;
+      background: #fafafa;
+    }
+
+    .preview-mini-page {
+      background: #fff;
+      border: 1px solid #ddd;
+      margin: 0 auto;
+      aspect-ratio: 210 / 297;
+      width: 100%;
+      max-width: 500px;
+      padding: 10px;
+      font-size: 6px;
+      transform-origin: top center;
+    }
+
+    /* ========== Toast ========== */
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 10000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      background: var(--card);
+      color: var(--text);
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-lg);
+      font-size: 14px;
+      animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
+      border-left: 4px solid var(--accent);
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(40px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes toastOut {
+      from { opacity: 1; transform: translateX(0); }
+      to { opacity: 0; transform: translateX(40px); }
+    }
+
+    /* ========== Responsive ========== */
+    @media (max-width: 768px) {
+      .screen-ui .app-container {
+        flex-direction: column;
+      }
+      .settings-panel {
+        width: 100%;
+        position: static;
+      }
+    }
+
+    /* ================================================================
+       VERTICAL MULTIPLICATION STYLES (shared between preview & print)
+       ================================================================ */
+    .vquiz-page {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      page-break-after: always;
+      page-break-inside: avoid;
+      font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    }
+
+    .vquiz-page:last-child {
+      page-break-after: auto;
+    }
+
+    .vquiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 4mm;
+      border-bottom: 0.5mm solid #333;
+      margin-bottom: 6mm;
+    }
+
+    .vquiz-header .title {
+      font-size: 16pt;
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+
+    .vquiz-header .info {
+      font-size: 11pt;
+      color: #555;
+    }
+
+    .vquiz-header .info span {
+      margin-left: 8mm;
+    }
+
+    .vquiz-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4mm;
+    }
+
+    .vquiz-column {
+      display: flex;
+      flex-direction: column;
+      gap: 3mm;
+    }
+
+    .vquiz-group {
+      border: 0.3mm solid #ccc;
+      border-radius: 2mm;
+      padding: 2mm 2mm 2.5mm 2mm;
+      page-break-inside: avoid;
+    }
+
+    .vquiz-group-title {
+      font-size: 11pt;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 1.5mm;
+      text-align: center;
+      padding-bottom: 1mm;
+      border-bottom: 0.2mm dashed #ccc;
+    }
+
+    .vquiz-group-problems {
+      display: flex;
+      flex-direction: column;
+      gap: 2.5mm;
+    }
+
+    .vdiv-item {}
+
+    /* Horizontal multiplication layout: 题号  因数1 × 因数2 = ____ */
+    .hprob-equation {
+      display: flex;
+      align-items: baseline;
+      font-family: var(--font);
+      font-size: 15pt;
+      font-weight: 500;
+      margin-left: 2mm;
+      line-height: 1.2;
+    }
+
+    .hprob-num {
+      font-size: 11pt;
+      color: #888;
+      margin-right: 2mm;
+      font-family: var(--font);
+      flex-shrink: 0;
+      width: 6mm;
+      text-align: right;
+      font-weight: 400;
+    }
+
+    .hprob-expr {
+      letter-spacing: 2px;
+      color: #222;
+      flex-shrink: 0;
+      font-weight: 600;
+    }
+
+    .hprob-answer {
+      letter-spacing: 2px;
+      margin-left: 3mm;
+      min-width: 40pt;
+      border-bottom: 0.5mm solid #555;
+      color: transparent;
+      padding: 0 3pt;
+      text-align: center;
+      display: inline-block;
+      font-weight: 500;
+    }
+
+    /* Workspace for vertical calculation */
+    .hprob-workspace {
+      height: 14mm;
+      position: relative;
+      margin-top: 1mm;
+    }
+
+    .hprob-workspace::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      border-bottom: 0.2mm dashed #ddd;
+    }
+
+    /* Answer page styles */
+    .vquiz-answer-page .hprob-workspace {
+      display: none;
+    }
+
+    .vquiz-answer-page .hprob-answer {
+      color: #222;
+      font-weight: 600;
+    }
+
+    .vquiz-answer-page .vquiz-group {
+      padding-bottom: 2mm;
+    }
+
+    .answers-header {
+      text-align: center;
+      font-size: 16pt;
+      font-weight: 700;
+      padding-bottom: 4mm;
+      border-bottom: 0.5mm solid #333;
+      margin-bottom: 6mm;
+      grid-column: 1 / -1;
+    }
+
+    /* ================================================================
+       PRINT STYLES
+       ================================================================ */
+    @page {
+      size: 210mm 297mm;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: #fff;
+      }
+
+      body {
+        width: 210mm;
+      }
+
+      .screen-ui {
+        display: none !important;
+      }
+
+      .print-area {
+        display: block !important;
+        width: 210mm;
+      }
+
+      .print-answers {
+        display: none !important;
+      }
+
+      body.print-answers-mode .print-questions {
+        display: none !important;
+      }
+
+      body.print-answers-mode .print-answers {
+        display: block !important;
+      }
+
+      .vquiz-group {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .vquiz-page {
+        display: block;
+        width: 210mm;
+        height: 297mm;
+        padding: 5mm 7mm;
+        margin: 0;
+        page-break-after: always;
+        break-after: page;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        box-sizing: border-box;
+        overflow: hidden;
+      }
+
+      .vquiz-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .vquiz-header {
+        flex-shrink: 0;
+        margin-bottom: 2mm;
+        padding-bottom: 1.5mm;
+        border-bottom: 0.4mm solid #333;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .vquiz-header .title {
+        font-size: 12pt;
+        font-weight: 700;
+        letter-spacing: 2px;
+      }
+
+      .vquiz-header .info {
+        font-size: 9pt;
+        color: #555;
+      }
+
+      .vquiz-header .info span {
+        margin-left: 6mm;
+      }
+
+      .vquiz-body {
+        flex: 1;
+        display: flex;
+        flex-direction: row;
+        gap: 3mm;
+        min-height: 0;
+      }
+
+      .vquiz-column {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5mm;
+        min-height: 0;
+      }
+
+      .vquiz-group {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        border: 0.2mm solid #bbb;
+        border-radius: 1.5mm;
+        padding: 1.2mm 1.5mm;
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      .vquiz-group-title {
+        flex-shrink: 0;
+        font-size: 9pt;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 0.5mm;
+        padding-bottom: 0.3mm;
+        border-bottom: 0.2mm dashed #ccc;
+        text-align: center;
+      }
+
+      .vquiz-group-problems {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        justify-content: space-around;
+      }
+
+      .vdiv-item {
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+      }
+
+      .hprob-equation {
+        display: flex;
+        align-items: baseline;
+        font-family: var(--font);
+        font-size: 12pt;
+        font-weight: 500;
+        margin-left: 1mm;
+        line-height: 1.0;
+        flex-shrink: 0;
+      }
+
+      .hprob-num {
+        flex-shrink: 0;
+        width: 5mm;
+        margin-right: 2mm;
+        margin-top: 0;
+        font-family: var(--font);
+        font-size: 9pt;
+        color: #666;
+        text-align: right;
+        font-weight: 400;
+      }
+
+      .hprob-expr {
+        letter-spacing: 1px;
+        color: #222;
+        flex-shrink: 0;
+        font-weight: 600;
+      }
+
+      .hprob-answer {
+        letter-spacing: 1px;
+        margin-left: 2mm;
+        min-width: 32pt;
+        border-bottom: 0.4mm solid #555;
+        color: transparent;
+        padding: 0 2pt;
+        text-align: center;
+        display: inline-block;
+        font-weight: 500;
+        flex-shrink: 0;
+      }
+
+      .hprob-workspace {
+        height: 14mm;
+        min-height: 14mm;
+        margin-top: 0.5mm;
+        position: relative;
+        flex-shrink: 0;
+      }
+
+      .hprob-workspace::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        border-bottom: 0.15mm dashed #bbb;
+      }
+
+      * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== Screen UI ==================== -->
+  <div class="screen-ui">
+    <header class="app-header">
+      <h1>✖️➗ 乘除法竖式练习生成器</h1>
+      <p>1-2位数乘除法 · 竖式计算 · A4 直接打印</p>
+    </header>
+
+    <div class="app-container">
+      <aside class="settings-panel">
+        <h2>⚙️ 出题设置</h2>
+
+        <div class="setting-group">
+          <label class="group-label">运算类型</label>
+          <div class="op-toggle">
+            <button type="button" class="op-btn active" id="opMultiply" data-op="multiply">✖️ 乘法</button>
+            <button type="button" class="op-btn" id="opDivide" data-op="divide">➗ 除法</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label class="group-label" id="factor1Label">第一个乘数（上数）</label>
+          <div class="row-inputs">
+            <div class="input-item">
+              <label>最小</label>
+              <input type="number" id="factor1Min" min="1" max="9999" value="10">
+            </div>
+            <div class="input-item">
+              <label>最大</label>
+              <input type="number" id="factor1Max" min="1" max="9999" value="99">
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label class="group-label" id="factor2Label">第二个乘数（下数）</label>
+          <div class="row-inputs">
+            <div class="input-item">
+              <label>最小</label>
+              <input type="number" id="factor2Min" min="1" max="99" value="2">
+            </div>
+            <div class="input-item">
+              <label>最大</label>
+              <input type="number" id="factor2Max" min="1" max="99" value="9">
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="toggle-row">
+            <span>显示中间步骤</span>
+            <label class="toggle-switch">
+              <input type="checkbox" id="showSteps" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label class="group-label">每页布局</label>
+          <div class="row-inputs">
+            <div class="input-item">
+              <label>组数/栏</label>
+              <input type="number" id="groupsPerCol" min="2" max="6" value="4">
+            </div>
+            <div class="input-item">
+              <label>题数/组</label>
+              <input type="number" id="problemsPerGroup" min="2" max="6" value="3">
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label class="group-label">页数</label>
+          <input type="number" id="pageCount" min="1" max="10" value="1">
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-primary" id="btnGenerate">🎲 生成题目</button>
+          <button class="btn btn-secondary" id="btnPrintQuestions">🖨️ 打印题目</button>
+          <button class="btn btn-accent" id="btnPrintAnswers">📋 打印答案</button>
+        </div>
+      </aside>
+
+      <main class="preview-area" id="previewArea">
+        <div class="preview-placeholder" id="previewPlaceholder">
+          <div class="icon">📝</div>
+          <p>点击「生成题目」开始</p>
+        </div>
+        <div class="preview-pages" id="previewPages" style="display:none;"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== Print: Questions ==================== -->
+  <div class="print-area print-questions" id="printQuestions"></div>
+
+  <!-- ==================== Print: Answers ==================== -->
+  <div class="print-area print-answers" id="printAnswers"></div>
+
+  <!-- ==================== Toast Container ==================== -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ==================== JavaScript ==================== -->
+  <script>
+    const STORAGE_KEY = 'multiplication-vertical-settings-v7';
+
+    const DEFAULT_SETTINGS = {
+      operationType: 'multiply',
+      factor1Min: 10,
+      factor1Max: 99,
+      factor2Min: 2,
+      factor2Max: 9,
+      showSteps: true,
+      groupsPerCol: 4,
+      problemsPerGroup: 3,
+      pageCount: 1
+    };
+
+    function loadSettings() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          return { ...DEFAULT_SETTINGS, ...JSON.parse(saved) };
+        }
+      } catch (e) {
+        console.warn('读取设置失败，使用默认值');
+      }
+      return { ...DEFAULT_SETTINGS };
+    }
+
+    function saveSettings(settings) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+      } catch (e) {
+        console.warn('保存设置失败');
+      }
+    }
+
+    function getSettingsFromUI() {
+      const opType = document.querySelector('.op-btn.active')?.dataset.op || 'multiply';
+      return {
+        operationType: opType,
+        factor1Min: parseInt(document.getElementById('factor1Min').value) || 10,
+        factor1Max: parseInt(document.getElementById('factor1Max').value) || 99,
+        factor2Min: parseInt(document.getElementById('factor2Min').value) || 2,
+        factor2Max: parseInt(document.getElementById('factor2Max').value) || 9,
+        showSteps: document.getElementById('showSteps').checked,
+        groupsPerCol: parseInt(document.getElementById('groupsPerCol').value) || 4,
+        problemsPerGroup: parseInt(document.getElementById('problemsPerGroup').value) || 5,
+        pageCount: parseInt(document.getElementById('pageCount').value) || 1
+      };
+    }
+
+    function applySettingsToUI(settings) {
+      document.getElementById('factor1Min').value = settings.factor1Min;
+      document.getElementById('factor1Max').value = settings.factor1Max;
+      document.getElementById('factor2Min').value = settings.factor2Min;
+      document.getElementById('factor2Max').value = settings.factor2Max;
+      document.getElementById('showSteps').checked = settings.showSteps;
+      document.getElementById('groupsPerCol').value = settings.groupsPerCol;
+      document.getElementById('problemsPerGroup').value = settings.problemsPerGroup;
+      document.getElementById('pageCount').value = settings.pageCount;
+
+      // 运算类型按钮
+      document.querySelectorAll('.op-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.op === settings.operationType);
+      });
+      updateLabels(settings.operationType);
+    }
+
+    function updateLabels(opType) {
+      const f1Label = document.getElementById('factor1Label');
+      const f2Label = document.getElementById('factor2Label');
+      if (opType === 'divide') {
+        f1Label.textContent = '被除数范围（= 乘数×除数）';
+        f2Label.textContent = '除数范围';
+      } else {
+        f1Label.textContent = '第一个乘数（上数）';
+        f2Label.textContent = '第二个乘数（下数）';
+      }
+    }
+
+    function initSettings() {
+      const settings = loadSettings();
+      applySettingsToUI(settings);
+      bindSettingsEvents();
+    }
+
+    let debounceTimer = null;
+
+    function bindSettingsEvents() {
+      const inputs = document.querySelectorAll(
+        '#factor1Min, #factor1Max, #factor2Min, #factor2Max, #showSteps, #groupsPerCol, #problemsPerGroup, #pageCount'
+      );
+
+      inputs.forEach(input => {
+        input.addEventListener('change', () => {
+          const settings = getSettingsFromUI();
+          saveSettings(settings);
+
+          clearTimeout(debounceTimer);
+          debounceTimer = setTimeout(() => {
+            if (currentProblems.length > 0) {
+              generateAndRender();
+            }
+          }, 300);
+        });
+      });
+
+      // 运算类型切换
+      document.querySelectorAll('.op-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.op-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          updateLabels(btn.dataset.op);
+          const settings = getSettingsFromUI();
+          saveSettings(settings);
+          if (currentProblems.length > 0) {
+            generateAndRender();
+          }
+        });
+      });
+    }
+
+    /* ============================================================
+       QUIZ GENERATOR
+       ============================================================ */
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function generateProblem(settings) {
+      const { factor1Min, factor1Max, factor2Min, factor2Max, operationType } = settings;
+
+      if (operationType === 'divide') {
+        // 除法：被除数 ÷ 除数 = 商（保证整除，被除数在用户设定范围内）
+        // 1. 随机选除数
+        // 2. 根据 [被除数min, 被除数max] 反算合法的商范围
+        // 3. 被除数 = 除数 × 商，一定在范围内且整除
+        const divisor = randInt(factor2Min, factor2Max);
+        const quotientMin = Math.ceil(factor1Min / divisor);
+        const quotientMax = Math.floor(factor1Max / divisor);
+
+        if (quotientMin > quotientMax) return null; // 范围无效
+
+        const quotient = randInt(quotientMin, quotientMax);
+        const dividend = divisor * quotient;
+
+        return {
+          dividend: dividend,
+          divisor: divisor,
+          quotient: quotient,
+          factor1: dividend,
+          factor2: divisor,
+          product: quotient,
+          operationType: 'divide'
+        };
+      }
+
+      const factor1 = randInt(factor1Min, factor1Max);
+      const factor2 = randInt(factor2Min, factor2Max);
+      const product = factor1 * factor2;
+
+      return {
+        factor1: factor1,
+        factor2: factor2,
+        product: product,
+        operationType: 'multiply'
+      };
+    }
+
+    function generateProblems(settings) {
+      const perPage = 2 * settings.groupsPerCol * settings.problemsPerGroup;
+      const total = perPage * settings.pageCount;
+      const problems = [];
+      const seen = new Set();
+      let attempts = 0;
+      const maxAttempts = total * 50;
+      const opSymbol = settings.operationType === 'divide' ? '÷' : '×';
+
+      while (problems.length < total && attempts < maxAttempts) {
+        attempts++;
+        const p = generateProblem(settings);
+        if (!p) continue; // 范围无效，跳过
+
+        const key = settings.operationType === 'divide'
+          ? `${p.dividend}÷${p.divisor}`
+          : `${p.factor1}×${p.factor2}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          problems.push(p);
+        }
+      }
+
+      return problems;
+    }
+
+    /* ============================================================
+       RENDER - Horizontal Multiplication/Division HTML
+       Layout:  题号  因数1 ×/÷ 因数2 = _________
+                [留白做竖式计算]
+       ============================================================ */
+    function renderVerticalMultiplication(problem, qNum, showAnswer) {
+      const isDivide = problem.operationType === 'divide';
+      let exprLeft, answerText;
+
+      if (isDivide) {
+        exprLeft = `${problem.dividend} ÷ ${problem.divisor} =`;
+        answerText = showAnswer ? String(problem.quotient) : '';
+      } else {
+        exprLeft = `${problem.factor1} × ${problem.factor2} =`;
+        answerText = showAnswer ? String(problem.product) : '';
+      }
+
+      return `
+        <div class="hprob-equation">
+          <span class="hprob-num">${qNum}.</span>
+          <span class="hprob-expr">${exprLeft}</span>
+          <span class="hprob-answer">${answerText}</span>
+        </div>
+        <div class="hprob-workspace"></div>
+      `;
+    }
+
+    function renderGroupHTML(problems, startIdx, groupTitle, showAnswer) {
+      let problemsHTML = '';
+      for (let i = 0; i < problems.length; i++) {
+        problemsHTML += `
+          <div class="vdiv-item">
+            ${renderVerticalMultiplication(problems[i], startIdx + i + 1, showAnswer)}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="vquiz-group">
+          <div class="vquiz-group-title">${groupTitle}</div>
+          <div class="vquiz-group-problems">
+            ${problemsHTML}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPageHTML(problems, settings, pageIdx, isAnswer) {
+      const perCol = settings.groupsPerCol * settings.problemsPerGroup;
+      const perPage = perCol * 2;
+      const pageProblems = problems.slice(pageIdx * perPage, (pageIdx + 1) * perPage);
+
+      // 组名：左栏 1-4，右栏 5-8（多页时跨页连续编号）
+      const groupNames = [
+        '第一组', '第二组', '第三组', '第四组', '第五组', '第六组',
+        '第七组', '第八组', '第九组', '第十组',
+        '第十一组', '第十二组', '第十三组', '第十四组', '第十五组', '第十六组',
+        '第十七组', '第十八组', '第十九组', '第二十组',
+        '第二十一组', '第二十二组', '第二十三组', '第二十四组'
+      ];
+      const groupOffset = pageIdx * settings.groupsPerCol * 2;
+      let leftHTML = '';
+      let rightHTML = '';
+
+      for (let g = 0; g < settings.groupsPerCol; g++) {
+        const startL = g * settings.problemsPerGroup;
+        const groupProblemsL = pageProblems.slice(startL, startL + settings.problemsPerGroup);
+        leftHTML += renderGroupHTML(
+          groupProblemsL,
+          pageIdx * perPage + startL,
+          groupNames[g + groupOffset],
+          isAnswer
+        );
+
+        const startR = perCol + g * settings.problemsPerGroup;
+        const groupProblemsR = pageProblems.slice(startR, startR + settings.problemsPerGroup);
+        rightHTML += renderGroupHTML(
+          groupProblemsR,
+          pageIdx * perPage + startR,
+          groupNames[g + settings.groupsPerCol + groupOffset],
+          isAnswer
+        );
+      }
+
+      const opTitle = settings.operationType === 'divide' ? '除法竖式练习' : '乘法竖式练习';
+      const headerHTML = isAnswer
+        ? `<div class="answers-header">参考答案 — 第 ${pageIdx + 1} 页</div>`
+        : `<div class="vquiz-header">
+             <div class="title">${opTitle}</div>
+             <div class="info">
+               <span>姓名：__________</span>
+               <span>日期：__________</span>
+             </div>
+           </div>`;
+
+      const bodyClass = isAnswer ? 'vquiz-answer-page' : '';
+
+      return `
+        <div class="vquiz-page ${bodyClass}">
+          ${headerHTML}
+          <div class="vquiz-body">
+            <div class="vquiz-column">${leftHTML}</div>
+            <div class="vquiz-column">${rightHTML}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ============================================================
+       RENDER MODULE
+       ============================================================ */
+    let currentProblems = [];
+
+    function renderPreview(problems, settings) {
+      const placeholder = document.getElementById('previewPlaceholder');
+      const pagesContainer = document.getElementById('previewPages');
+
+      if (problems.length === 0) {
+        placeholder.style.display = 'block';
+        pagesContainer.style.display = 'none';
+        return;
+      }
+
+      placeholder.style.display = 'none';
+      pagesContainer.style.display = 'flex';
+      pagesContainer.innerHTML = '';
+
+      const totalPages = settings.pageCount;
+
+      for (let p = 0; p < totalPages; p++) {
+        const card = document.createElement('div');
+        card.className = 'preview-page-card';
+
+        const header = document.createElement('div');
+        header.className = 'preview-page-header';
+        header.textContent = `第 ${p + 1} 页 / 共 ${totalPages} 页`;
+        card.appendChild(header);
+
+        const body = document.createElement('div');
+        body.className = 'preview-page-body';
+
+        const miniPage = document.createElement('div');
+        miniPage.className = 'preview-mini-page';
+        miniPage.innerHTML = renderPageHTML(problems, settings, p, false);
+
+        body.appendChild(miniPage);
+        card.appendChild(body);
+        pagesContainer.appendChild(card);
+      }
+    }
+
+    function renderPrintAreas(problems, settings) {
+      const printQ = document.getElementById('printQuestions');
+      const printA = document.getElementById('printAnswers');
+      printQ.innerHTML = '';
+      printA.innerHTML = '';
+
+      for (let p = 0; p < settings.pageCount; p++) {
+        const qPage = document.createElement('div');
+        qPage.innerHTML = renderPageHTML(problems, settings, p, false);
+        printQ.appendChild(qPage.firstElementChild);
+
+        const aPage = document.createElement('div');
+        aPage.innerHTML = renderPageHTML(problems, settings, p, true);
+        printA.appendChild(aPage.firstElementChild);
+      }
+    }
+
+    function generateAndRender() {
+      const settings = getSettingsFromUI();
+
+      if (settings.factor1Min > settings.factor1Max) {
+        showToast('第一个乘数最小值不能大于最大值');
+        return;
+      }
+      if (settings.factor2Min > settings.factor2Max) {
+        showToast('第二个乘数最小值不能大于最大值');
+        return;
+      }
+
+      currentProblems = generateProblems(settings);
+
+      if (currentProblems.length === 0) {
+        showToast('无法生成足够的题目，请调整范围');
+        return;
+      }
+
+      renderPreview(currentProblems, settings);
+      renderPrintAreas(currentProblems, settings);
+    }
+
+    /* ============================================================
+       PRINT CONTROL
+       ============================================================ */
+    function printQuestions() {
+      if (currentProblems.length === 0) {
+        showToast('请先生成题目');
+        return;
+      }
+      document.body.classList.remove('print-answers-mode');
+      window.print();
+    }
+
+    function printAnswers() {
+      if (currentProblems.length === 0) {
+        showToast('请先生成题目');
+        return;
+      }
+      document.body.classList.add('print-answers-mode');
+      window.print();
+    }
+
+    window.addEventListener('afterprint', () => {
+      document.body.classList.remove('print-answers-mode');
+    });
+
+    /* ============================================================
+       TOAST
+       ============================================================ */
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        if (toast.parentNode) toast.parentNode.removeChild(toast);
+      }, 3000);
+    }
+
+    /* ============================================================
+       INIT
+       ============================================================ */
+    document.addEventListener('DOMContentLoaded', () => {
+      initSettings();
+
+      document.getElementById('btnGenerate').addEventListener('click', generateAndRender);
+      document.getElementById('btnPrintQuestions').addEventListener('click', printQuestions);
+      document.getElementById('btnPrintAnswers').addEventListener('click', printAnswers);
+
+      setTimeout(() => {
+        // 支持 URL 参数 ?op=multiply|divide&pages=N&print=questions|answers（用于远程自动化）
+        const params = new URLSearchParams(window.location.search);
+        const op = params.get('op');
+        if (op === 'multiply' || op === 'divide') {
+          const opBtn = document.getElementById(op === 'multiply' ? 'opMultiply' : 'opDivide');
+          if (opBtn) opBtn.click();
+        }
+        const pages = params.get('pages');
+        if (pages && !isNaN(parseInt(pages))) {
+          const pagesInput = document.getElementById('pageCount');
+          if (pagesInput) {
+            pagesInput.value = parseInt(pages);
+            pagesInput.dispatchEvent(new Event('input', { bubbles: true }));
+            pagesInput.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        }
+        // 支持 URL 参数 ?min1=&max1=&min2=&max2= 设置数字范围（远程自动化用）
+        ['min1','max1','min2','max2'].forEach(k => {
+          const v = params.get(k);
+          if (v && !isNaN(parseInt(v))) {
+            const idx = k.slice(-1);
+            const inputId = 'factor' + idx + (k.startsWith('min') ? 'Min' : 'Max');
+            const input = document.getElementById(inputId);
+            if (input) {
+              input.value = parseInt(v);
+              input.dispatchEvent(new Event('input', { bubbles: true }));
+              input.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+          }
+        });
+        generateAndRender();
+        const autoPrint = params.get('print');
+        if (autoPrint === 'questions') {
+          setTimeout(() => printQuestions(), 200);
+        } else if (autoPrint === 'answers') {
+          setTimeout(() => printAnswers(), 200);
+        }
+      }, 100);
+    });
+  </script>
+</body>
+</html>
