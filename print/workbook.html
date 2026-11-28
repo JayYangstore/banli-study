@@ -6,6 +6,7 @@
 <title>小学生作业本/草稿本模板工具</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
 <style>
   :root {
     --paper: #faf6ee;
@@ -140,6 +141,30 @@
   .opt-row { display: flex; align-items: baseline; gap: 8mm; }
   .opt-row span { font-size: 14pt; }
 
+  /* ============ 汉字笔顺（描红）============ */
+  .hz-char-block { margin-bottom: 8mm; }
+  .hz-char-head {
+    display: flex; align-items: baseline; gap: 6mm; flex-wrap: wrap;
+    border-bottom: 1px solid #888; padding-bottom: 2mm; margin-bottom: 3mm;
+  }
+  .hz-char-head .hz-big {
+    font-family: var(--handwriting); font-size: 26pt; font-weight: 700; line-height: 1;
+  }
+  .hz-char-head .hz-pinyin { font-size: 13pt; color: #555; }
+  .hz-char-head .hz-meta { font-size: 11pt; color: #777; }
+  .hz-char-head .hz-seq { font-size: 11pt; color: #444; margin-top: 1mm; width: 100%; }
+  .hz-grid { display: grid; gap: 2.5mm; }
+  .hz-cell {
+    border: 1px solid #999; background: #fff; position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hz-cell .hz-num {
+    position: absolute; top: 1mm; left: 1.5mm;
+    font-size: 8pt; color: #b00; font-weight: 700; z-index: 2;
+  }
+  .hz-cell .hz-svg { width: 90%; height: 85%; }
+  .hz-hint { font-size: 9.5pt; color: #777; margin: 1mm 0 3mm; line-height: 1.6; }
+
   /* ============ 打印样式 ============ */
   @media print {
     @page { size: A4 portrait; margin: 0; }
@@ -205,6 +230,7 @@
       <div class="nav-item active" data-tpl="tian"><i class="fa fa-th-large"></i> 田字格</div>
       <div class="nav-item" data-tpl="mizi"><i class="fa fa-th"></i> 米字格</div>
       <div class="nav-item" data-tpl="pinyin"><i class="fa fa-pencil"></i> 拼音本（三线格）</div>
+      <div class="nav-item" data-tpl="hanzi"><i class="fa fa-pencil-square-o"></i> 汉字笔顺（描红）</div>
     </div>
 
     <div class="nav-section">
@@ -232,6 +258,9 @@
   <main class="canvas-wrap">
     <div class="toolbar no-print">
       <span class="ctl"><i class="fa fa-file-text-o"></i> 当前：<b id="curTpl">田字格</b></span>
+      <label class="ctl" id="hzInputWrap" style="display:none"><i class="fa fa-font"></i> 汉字/名字
+        <input id="hzInput" value="杨堇一" style="width:130px;margin-left:6px;border:1px solid #ccc;border-radius:4px;padding:2px 6px;font-size:14px;" onkeydown="if(event.key==='Enter')renderAll()">
+      </label>
       <label class="ctl"><i class="fa fa-clone"></i> 页数
         <input id="pageCount" type="number" min="1" max="20" value="1" style="width:50px;margin-left:6px;border:1px solid #ccc;border-radius:4px;padding:2px 6px;">
       </label>
@@ -255,6 +284,7 @@ const TEMPLATES = {
   tian: { name: '田字格', render: renderTian },
   mizi: { name: '米字格', render: renderMizi },
   pinyin: { name: '拼音本', render: renderPinyin },
+  hanzi: { name: '汉字笔顺', render: renderHanzi },
   english: { name: '英文本', render: renderEnglish },
   square: { name: '方格本', render: renderSquare },
   lined: { name: '横线本', render: renderLined },
@@ -443,6 +473,78 @@ function renderCuoti(page) {
   page.innerHTML = html;
 }
 
+// ===== 汉字笔顺：用 hanzi-writer 拆笔顺，每笔一个描红格 =====
+// 笔顺数据来自 hanzi-writer-data（简体字集），按正确笔画顺序排列
+const HANZI_PINYIN = {
+  '杨':'yáng','堇':'jǐn','一':'yī','二':'èr','三':'sān','四':'sì','五':'wǔ','六':'liù','七':'qī','八':'bā','九':'jiǔ','十':'shí',
+  '人':'rén','口':'kǒu','手':'shǒu','大':'dà','小':'xiǎo','上':'shàng','下':'xià','中':'zhōng','王':'wáng','天':'tiān','地':'dì','日':'rì','月':'yuè','山':'shān','水':'shuǐ','火':'huǒ','土':'tǔ','木':'mù','禾':'hé','牛':'niú','羊':'yáng','马':'mǎ','鸟':'niǎo','鱼':'yú','子':'zǐ','女':'nǚ','男':'nán','学':'xué','习':'xí','好':'hǎo','爱':'ài','家':'jiā','爸':'bà','妈':'mā','哥':'gē','姐':'jiě','弟':'dì','妹':'mèi','猫':'māo','狗':'gǒu','花':'huā','草':'cǎo','树':'shù','果':'guǒ','瓜':'guā','豆':'dòu','米':'mǐ','面':'miàn','云':'yún','雨':'yǔ','风':'fēng','雪':'xuě','春':'chūn','夏':'xià','秋':'qiū','冬':'dōng','早':'zǎo','晚':'wǎn','午':'wǔ','书':'shū','笔':'bǐ','纸':'zhǐ','桌':'zhuō','椅':'yǐ','门':'mén','窗':'chuāng','车':'chē','船':'chuán','田':'tián','虫':'chóng','工':'gōng','厂':'chǎng','广':'guǎng','升':'shēng','国':'guó','星':'xīng','奶':'nǎi','爷':'yé','左':'zuǒ','右':'yòu','东':'dōng','西':'xī','南':'nán','北':'běi','前':'qián','后':'hòu','来':'lái','去':'qù','开':'kāi','关':'guān','走':'zǒu','跑':'pǎo','看':'kàn','听':'tīng','说':'shuō','读':'dú','写':'xiě','做':'zuò','玩':'wán','唱':'chàng','跳':'tiào','是':'shì','不':'bù','的':'de','了':'le','在':'zài','有':'yǒu','和':'hé','也':'yě','我':'wǒ','你':'nǐ','他':'tā','她':'tā','它':'tā','们':'men','个':'gè','只':'zhī','头':'tóu','条':'tiáo','片':'piàn','本':'běn','块':'kuài','杯':'bēi','对':'duì','错':'cuò','长':'cháng','短':'duǎn','高':'gāo','矮':'ǎi','胖':'pàng','瘦':'shòu','多':'duō','少':'shǎo','快':'kuài','慢':'màn','朋':'péng','友':'yǒu','师':'shī','校':'xiào','班':'bān','年':'nián','岁':'suì','明':'míng','亮':'liàng','新':'xīn','旧':'jiù','红':'hóng','黄':'huáng','蓝':'lán','绿':'lǜ','白':'bái','黑':'hēi','紫':'zǐ','色':'sè','猫':'māo','鱼':'yú'
+};
+
+function renderHanzi(page){
+  const raw = document.getElementById('hzInput').value.replace(/\s+/g,'');
+  const chars = raw.split('').filter(c => /[\u4e00-\u9fff]/.test(c));
+  if (!chars.length){ page.innerHTML = '<div class="hz-hint">请输入一个汉字或名字，例如「杨堇一」「妞妞」。</div>'; return; }
+  // A4 可用 180mm 宽，每格一行排 5 个，间隙 2.5mm
+  const cellW = Math.floor((180 - 6*4) / 5);
+  const cellH = cellW;
+  const cols = 5;
+  const px = cellW * 3.5; // hanzi-writer 画布尺寸（像素）
+
+  let html = '<div class="hz-hint">按笔画顺序，每格写一笔。第一格是范字（全字灰底），后面每格高亮这一笔、其余留灰底描红。</div>';
+  for (const ch of chars){
+    const py = HANZI_PINYIN[ch] || '';
+    html += `<div class="hz-char-block">
+      <div class="hz-char-head">
+        <span class="hz-big">${ch}</span>
+        <span class="hz-pinyin">${py}</span>
+        <span class="hz-meta">加载笔顺…</span>
+      </div>
+      <div class="hz-grid" style="grid-template-columns:repeat(${cols},${cellW}mm);grid-auto-rows:${cellH}mm;" data-hz="${ch}"></div>
+    </div>`;
+  }
+  page.innerHTML = html;
+  // 逐个字符异步加载笔顺数据
+  chars.forEach(ch => {
+    HanziWriter.loadCharacterData(ch).then(cd => {
+      const n = cd.strokes.length;
+      const grid = page.querySelector(`[data-hz="${ch}"]`);
+      if (!grid) return;
+      grid.closest('.hz-char-block').querySelector('.hz-meta').textContent = `共 ${n} 笔`;
+      grid.innerHTML = '';
+      // 第一格：整字范字（全灰底）；之后第 i 格高亮第 i 笔
+      for (let i = 0; i <= n; i++){
+        const cell = document.createElement('div');
+        cell.className = 'hz-cell';
+        const svg = document.createElement('div');
+        svg.className = 'hz-svg';
+        cell.appendChild(svg);
+        const num = document.createElement('span'); num.className='hz-num';
+        num.textContent = (i === 0) ? '范字' : ('第'+i+'笔');
+        cell.insertBefore(num, cell.firstChild);
+        grid.appendChild(cell);
+        const targetStroke = i - 1; // 当前要写的笔（0-based），-1 表示纯范字
+        try {
+          const writer = HanziWriter.create(svg, ch, {
+            width: px, height: px,
+            showCharacter: false, showOutline: true,
+            outlineColor: '#cfd6e0', highlightColor: '#c0392b',
+            strokeColor: '#333', drawingColor: '#333',
+            drawingWidth: px*0.045, outlineWidth: px*0.035,
+            padding: px*0.06
+          });
+          // 范字格不标红；其余格高亮当前应写的笔（红色），其余笔画灰轮廓定位
+          if (targetStroke >= 0){
+            writer.highlightStroke(targetStroke, {strokeColor: '#c0392b'});
+          }
+        } catch(e){}
+      }
+    }).catch(() => {
+      const grid = page.querySelector(`[data-hz="${ch}"]`);
+      if (grid) grid.closest('.hz-char-block').querySelector('.hz-meta').textContent = '（暂无此字笔顺数据）';
+    });
+  });
+}
+
 function renderAll() {
   const tpl = TEMPLATES[curTpl];
   document.getElementById('curTpl').textContent = tpl.name;
@@ -478,13 +580,26 @@ document.querySelectorAll('.nav-item').forEach(el => {
     document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
     el.classList.add('active');
     curTpl = el.dataset.tpl;
+    document.getElementById('hzInputWrap').style.display = (curTpl === 'hanzi') ? '' : 'none';
     renderAll();
   });
 });
 document.getElementById('pageCount').addEventListener('change', renderAll);
 document.getElementById('cellSize').addEventListener('change', renderAll);
 
-// 初始化
+// 初始化：支持 #tpl hash 直接打开某模板（工作台入口用 #hanzi）
+(function(){
+  const h = location.hash.replace('#','');
+  if (h && TEMPLATES[h]){
+    curTpl = h;
+    const it = document.querySelector('.nav-item[data-tpl="'+h+'"]');
+    if (it){
+      document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
+      it.classList.add('active');
+    }
+    document.getElementById('hzInputWrap').style.display = (h === 'hanzi') ? '' : 'none';
+  }
+})();
 renderAll();
 </script>
 </body>
