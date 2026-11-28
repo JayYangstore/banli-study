@@ -483,14 +483,15 @@ const HANZI_PINYIN = {
 function renderHanzi(page){
   const raw = document.getElementById('hzInput').value.replace(/\s+/g,'');
   const chars = raw.split('').filter(c => /[\u4e00-\u9fff]/.test(c));
-  if (!chars.length){ page.innerHTML = '<div class="hz-hint">请输入一个汉字或名字，例如「杨堇一」「妞妞」。</div>'; return; }
-  // A4 可用 180mm 宽，每格一行排 5 个，间隙 2.5mm
-  const cellW = Math.floor((180 - 6*4) / 5);
+  if (!chars.length){ page.innerHTML = '<div class="hz-hint">请输入一个汉字或名字，例如「羊」「杨堇一」。</div>'; return; }
+  // A4 可用 180mm 宽，每格一行排 6 个
+  const cols = 6;
+  const gap = 2.5;
+  const cellW = Math.floor((180 - gap*(cols-1)) / cols);
   const cellH = cellW;
-  const cols = 5;
-  const px = cellW * 3.5; // hanzi-writer 画布尺寸（像素）
+  const VB = 1024; // hanzi-writer 坐标是 0-1024
 
-  let html = '<div class="hz-hint">按笔画顺序，每格写一笔。第一格是范字（全字灰底），后面每格高亮这一笔、其余留灰底描红。</div>';
+  let html = '<div class="hz-hint">第一格是范字。从第二格起，每格只画「写到这里为止」的笔画——第二格有第1笔，第三格有第1+2笔……最后一格才写完整。照着每一格补上这一笔。</div>';
   for (const ch of chars){
     const py = HANZI_PINYIN[ch] || '';
     html += `<div class="hz-char-block">
@@ -503,7 +504,7 @@ function renderHanzi(page){
     </div>`;
   }
   page.innerHTML = html;
-  // 逐个字符异步加载笔顺数据
+
   chars.forEach(ch => {
     HanziWriter.loadCharacterData(ch).then(cd => {
       const n = cd.strokes.length;
@@ -511,32 +512,26 @@ function renderHanzi(page){
       if (!grid) return;
       grid.closest('.hz-char-block').querySelector('.hz-meta').textContent = `共 ${n} 笔`;
       grid.innerHTML = '';
-      // 第一格：整字范字（全灰底）；之后第 i 格高亮第 i 笔
+      // 第 i 格（i=0 范字全字；i=1..n 画前 i 笔）
       for (let i = 0; i <= n; i++){
         const cell = document.createElement('div');
         cell.className = 'hz-cell';
-        const svg = document.createElement('div');
-        svg.className = 'hz-svg';
-        cell.appendChild(svg);
         const num = document.createElement('span'); num.className='hz-num';
         num.textContent = (i === 0) ? '范字' : ('第'+i+'笔');
-        cell.insertBefore(num, cell.firstChild);
+        cell.appendChild(num);
+        const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+        svg.setAttribute('viewBox', `0 0 ${VB} ${VB}`);
+        svg.setAttribute('class','hz-svg');
+        svg.setAttribute('fill','#333');
+        // 画前 i 笔的路径
+        const toDraw = (i === 0) ? n : i;   // 范字画全部；否则画到第 i 笔
+        for (let k = 0; k < toDraw; k++){
+          const p = document.createElementNS('http://www.w3.org/2000/svg','path');
+          p.setAttribute('d', cd.strokes[k]);
+          svg.appendChild(p);
+        }
+        cell.appendChild(svg);
         grid.appendChild(cell);
-        const targetStroke = i - 1; // 当前要写的笔（0-based），-1 表示纯范字
-        try {
-          const writer = HanziWriter.create(svg, ch, {
-            width: px, height: px,
-            showCharacter: false, showOutline: true,
-            outlineColor: '#cfd6e0', highlightColor: '#c0392b',
-            strokeColor: '#333', drawingColor: '#333',
-            drawingWidth: px*0.045, outlineWidth: px*0.035,
-            padding: px*0.06
-          });
-          // 范字格不标红；其余格高亮当前应写的笔（红色），其余笔画灰轮廓定位
-          if (targetStroke >= 0){
-            writer.highlightStroke(targetStroke, {strokeColor: '#c0392b'});
-          }
-        } catch(e){}
       }
     }).catch(() => {
       const grid = page.querySelector(`[data-hz="${ch}"]`);
@@ -599,6 +594,9 @@ document.getElementById('cellSize').addEventListener('change', renderAll);
     }
     document.getElementById('hzInputWrap').style.display = (h === 'hanzi') ? '' : 'none';
   }
+  // 支持 ?hz=羊 直接在笔顺模板填入要练的字（方便直接打印）
+  const q = new URLSearchParams(location.search).get('hz');
+  if (q && document.getElementById('hzInput')) document.getElementById('hzInput').value = q;
 })();
 renderAll();
 </script>
