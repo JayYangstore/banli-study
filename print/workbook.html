@@ -491,7 +491,7 @@ function renderHanzi(page){
   const cellH = cellW;
   const VB = 1024; // hanzi-writer 坐标是 0-1024
 
-  let html = '<div class="hz-hint">临摹字帖：每格已写到的笔画是深色，<b>后面待写的笔画是浅色</b>——妞妞直接照着浅色底在上面描，一格比一格多一笔，最后一格写完整。第一格是完整范字。</div>';
+  let html = '<div class="hz-hint">描红作业：每格只画「写到这一笔为止」的笔画，<b>全部浅色淡底</b>——第二格有第1笔，第三格有第1+2笔……孩子照着浅色底自己在上面写，一格比一格多一笔，最后一格写完整。第一格是完整范字。</div>';
   for (const ch of chars){
     const py = HANZI_PINYIN[ch] || '';
     html += `<div class="hz-char-block">
@@ -528,17 +528,16 @@ function renderHanzi(page){
         //   用显式 matrix 翻转 y' = -y + 1024（viewBox 负高在 Chrome 不可靠）。
         svg.setAttribute('viewBox', `0 0 ${VB} ${VB}`);
         svg.setAttribute('class','hz-svg');
-        // ★ 临摹字帖模式：每格画出完整字——
-        //    - 已经写到的笔画（前 toDraw 笔）用深色（深墨）
-        //    - 后面还没写到的笔画用浅色淡底（浅灰），妞妞直接在上面描
+        // ★ 描红作业：按笔画顺序累加，每格只画「写到这一笔为止」的笔画，全部浅色淡底，
+        //   孩子照着浅色底自己写（不打印深色成品字）。
         const toDraw = (i === 0) ? n : i;   // 范字画全部；否则画到第 i 笔
-        for (let k = 0; k < n; k++){
+        for (let k = 0; k < toDraw; k++){
           const p = document.createElementNS('http://www.w3.org/2000/svg','path');
           p.setAttribute('d', strokes[k]);
           // ★ 垂直翻转：y' = 1024 - y（数据坐标 y 朝上 → SVG y 朝下）
           p.setAttribute('transform', `matrix(1 0 0 -1 0 ${VB})`);
-          // 已写到的笔 = 深墨色；后面待写的笔 = 浅灰淡底（临摹描红）
-          p.setAttribute('fill', (k < toDraw) ? '#2b2b2b' : '#cfd6e0');
+          // 全部浅色淡底（描红底稿），孩子在上面直接写
+          p.setAttribute('fill', '#cfd6e0');
           svg.appendChild(p);
         }
         cell.appendChild(svg);
