@@ -507,7 +507,11 @@ function renderHanzi(page){
 
   chars.forEach(ch => {
     HanziWriter.loadCharacterData(ch).then(cd => {
-      const n = cd.strokes.length;
+      // ★ hanzi-writer 数据坐标 y 轴朝上（原点在底部），而 SVG y 轴朝下，
+      //   必须做垂直翻转 transform，否则整个字上下颠倒（会显示成"笔画全反"）。
+      //   翻转：x'=x, y' = 1024 - y。
+      const strokes = cd.strokes;
+      const n = strokes.length;
       const grid = page.querySelector(`[data-hz="${ch}"]`);
       if (!grid) return;
       grid.closest('.hz-char-block').querySelector('.hz-meta').textContent = `共 ${n} 笔`;
@@ -520,14 +524,18 @@ function renderHanzi(page){
         num.textContent = (i === 0) ? '范字' : ('第'+i+'笔');
         cell.appendChild(num);
         const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+        // ★ 垂直翻转：hanzi-writer 数据坐标 y 越大越靠上（渲染靠 scale(y负) 显示）。
+        //   用显式 matrix 翻转 y' = -y + 1024（viewBox 负高在 Chrome 不可靠）。
         svg.setAttribute('viewBox', `0 0 ${VB} ${VB}`);
         svg.setAttribute('class','hz-svg');
         svg.setAttribute('fill','#333');
-        // 画前 i 笔的路径
+        // 画前 i 笔的路径（strokes[0]=第一笔）
         const toDraw = (i === 0) ? n : i;   // 范字画全部；否则画到第 i 笔
         for (let k = 0; k < toDraw; k++){
           const p = document.createElementNS('http://www.w3.org/2000/svg','path');
-          p.setAttribute('d', cd.strokes[k]);
+          p.setAttribute('d', strokes[k]);
+          // ★ 垂直翻转：y' = 1024 - y（数据坐标 y 朝上 → SVG y 朝下）
+          p.setAttribute('transform', `matrix(1 0 0 -1 0 ${VB})`);
           svg.appendChild(p);
         }
         cell.appendChild(svg);
