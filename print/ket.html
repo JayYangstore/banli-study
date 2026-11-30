@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KET 1500 词 · 词根词缀出题</title>
+<script src="ket-data.js"></script>
+<style>
+  :root { --pri:#4f46e5; --pri2:#7c3aed; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,'PingFang SC',sans-serif; background:#f1f5f9; color:#1e293b; padding:16px; }
+  .head { background:linear-gradient(135deg,var(--pri),var(--pri2)); color:#fff; border-radius:14px; padding:18px 22px; margin-bottom:16px; }
+  .head h1 { font-size:20px; margin-bottom:4px; }
+  .head p { font-size:13px; opacity:.85; }
+  .stats { display:flex; gap:14px; margin-top:10px; font-size:12.5px; }
+  .stats span { background:rgba(255,255,255,.15); padding:3px 10px; border-radius:20px; }
+  .tabs { display:flex; gap:8px; margin-bottom:14px; }
+  .tabs button { flex:1; padding:10px; border:none; border-radius:10px; background:#fff; font-size:14.5px; font-weight:600; color:#64748b; cursor:pointer; }
+  .tabs button.on { background:var(--pri); color:#fff; }
+  .panel { display:none; } .panel.on { display:block; }
+  .bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .bar input[type=text] { flex:1; min-width:180px; padding:9px 12px; border:1.5px solid #cbd5e1; border-radius:9px; font-size:14px; }
+  .bar select { padding:9px 10px; border:1.5px solid #cbd5e1; border-radius:9px; font-size:13.5px; background:#fff; }
+  .bar button { padding:9px 16px; border:none; border-radius:9px; background:var(--pri); color:#fff; font-size:14px; font-weight:600; cursor:pointer; }
+  .bar button.ghost { background:#fff; color:#475569; border:1.5px solid #cbd5e1; }
+  .count { font-size:12.5px; color:#64748b; margin-bottom:8px; }
+  table.wt { width:100%; border-collapse:collapse; background:#fff; border-radius:10px; overflow:hidden; }
+  table.wt th { background:#e2e8f0; font-size:12.5px; color:#475569; padding:7px 8px; text-align:left; }
+  table.wt td { padding:7px 8px; font-size:14px; border-bottom:1px solid #f1f5f9; }
+  table.wt tr:hover td { background:#f8fafc; }
+  .wd { font-weight:700; color:var(--pri); cursor:pointer; }
+  .ipa { color:#94a3b8; font-size:12px; }
+  .chip { display:inline-block; font-size:11px; padding:1px 7px; border-radius:10px; margin-right:4px; cursor:pointer; }
+  .chip.root { background:#ede9fe; color:#7c3aed; }
+  .chip.pre { background:#dcfce7; color:#16a34a; }
+  .chip.suf { background:#ffedd5; color:#ea580c; }
+  .speak { cursor:pointer; font-size:14px; }
+  .mask { position:fixed; inset:0; background:rgba(15,23,42,.5); display:none; align-items:center; justify-content:center; z-index:50; padding:16px; }
+  .mask.on { display:flex; }
+  .pop { background:#fff; border-radius:14px; padding:22px; max-width:420px; width:100%; max-height:80vh; overflow:auto; }
+  .pop h3 { font-size:22px; color:var(--pri); margin-bottom:2px; }
+  .pop .zh { font-size:15px; color:#334155; margin:6px 0 12px; }
+  .pop .rootline { background:#f8fafc; border-radius:9px; padding:10px 12px; font-size:13.5px; margin-bottom:8px; }
+  .pop .rootline b { color:var(--pri2); }
+  .pop .ex { font-size:13.5px; color:#64748b; border-left:3px solid #c7d2fe; padding-left:10px; margin-top:10px; }
+  .sheet-head { text-align:center; margin-bottom:14px; }
+  .sheet-head h2 { font-size:17px; }
+  .sheet-head .meta { font-size:12px; color:#94a3b8; margin-top:2px; }
+  .qgrid { display:grid; grid-template-columns:1fr 1fr; gap:10px 24px; }
+  .q { border-bottom:1.5px solid #cbd5e1; padding:6px 2px 14px; font-size:13.5px; min-height:52px; }
+  .q .no { color:#94a3b8; margin-right:5px; }
+  .q .hint { color:#7c3aed; font-size:12px; }
+  .q .opts { display:grid; grid-template-columns:1fr 1fr; gap:3px 10px; margin-top:5px; font-size:13px; color:#334155; }
+  .ans-title { font-size:15px; font-weight:700; margin:18px 0 8px; page-break-before:always; }
+  .ans { font-size:12.5px; color:#334155; line-height:1.9; }
+  @media print {
+    body { background:#fff; padding:0; }
+    .noprint { display:none !important; }
+    .qgrid { gap:8px 20px; }
+  }
+  @media (max-width:640px) { .qgrid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="head noprint">
+  <h1>🎯 KET 1500 词 · 词根词缀出题</h1>
+  <p>Cambridge A2 Key (KET) 2025 官方词表 1723 词 · 拆词根、认词缀、出卷打印</p>
+  <div class="stats"><span id="stTotal"></span><span id="stRoot"></span><span id="stAff"></span></div>
+</div>
+
+<div class="tabs noprint">
+  <button id="tabBrowse" class="on">📖 词表浏览</button>
+  <button id="tabGen">🖨️ 出卷打印</button>
+</div>
+
+<!-- 词表浏览 -->
+<div id="pBrowse" class="panel on noprint">
+  <div class="bar">
+    <input type="text" id="q" placeholder="搜单词 / 中文 / 词根（如 sci、tion）">
+    <select id="fRoot"><option value="">全部词根</option></select>
+    <select id="fLetter"><option value="">全部首字母</option></select>
+    <button id="btnSpeakAll" class="ghost">🔊 读</button>
+  </div>
+  <div class="count" id="cnt"></div>
+  <table class="wt"><thead><tr><th style="width:26%">单词</th><th style="width:22%">中文</th><th>词根 / 词缀</th><th style="width:36px"></th></tr></thead><tbody id="rows"></tbody></table>
+</div>
+
+<!-- 出卷 -->
+<div id="pGen" class="panel">
+  <div class="bar noprint">
+    <select id="gType">
+      <option value="dict">默写卷（看中文写英文）</option>
+      <option value="mc">翻译卷（英文选中文）</option>
+      <option value="root">词根词缀卷（拆词填词）</option>
+    </select>
+    <select id="gN"><option>10</option><option selected>20</option><option>30</option><option>40</option></select>
+    <select id="gScope">
+      <option value="all">全部 1723 词</option>
+      <option value="rooted">只出带词根词缀的词</option>
+      <option value="a2">核心词（无例句的短词跳过）</option>
+    </select>
+    <label style="font-size:13px;display:flex;align-items:center;gap:4px"><input type="checkbox" id="gHint" checked> 默写卷带词根提示</label>
+    <button id="btnGen">生成试卷</button>
+    <button id="btnPrint" class="ghost">🖨️ 打印</button>
+  </div>
+  <div id="sheet"></div>
+</div>
+
+<div class="mask" id="mask"><div class="pop" id="pop"></div></div>
+
+<script>
+const D = KET_DATA;
+const $ = id => document.getElementById(id);
+$('stTotal').textContent = '词表 ' + D.length + ' 词';
+$('stRoot').textContent = '带真词根 ' + D.filter(d => d.a.some(a => a.t === 'root')).length + ' 词';
+$('stAff').textContent = '带词缀 ' + D.filter(d => d.a.some(a => a.t !== 'root')).length + ' 词';
+
+/* ---------- 词根索引 ---------- */
+const rootIdx = {};
+D.forEach(d => d.a.forEach(a => { (rootIdx[a.k] = rootIdx[a.k] || []).push(d); }));
+const rootNames = Object.keys(rootIdx).sort((x, y) => rootIdx[y].length - rootIdx[x].length);
+rootNames.forEach(r => {
+  const o = document.createElement('option'); o.value = r;
+  o.textContent = r + ' (' + rootIdx[r].length + ')'; $('fRoot').appendChild(o);
+});
+const letters = [...new Set(D.map(d => (d.w[0] || '').toUpperCase()))].sort();
+letters.forEach(l => { const o = document.createElement('option'); o.value = l; o.textContent = l; $('fLetter').appendChild(o); });
+
+function norm(w) { return w.toLowerCase().split('/')[0].replace(/[^a-z]/g, ''); }
+function speak(w) { try { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(w)); } catch (e) {} }
+const typeCn = { root: '词根', pre: '前缀', suf: '后缀' };
+const chipHtml = a => '<span class="chip ' + a.t + '" data-root="' + a.k + '" title="' + typeCn[a.t] + ' ' + (a.o || '') + '">' + a.k + (a.cn ? '·' + a.cn.slice(0, 8) : '') + '</span>';
+
+/* ---------- 浏览 ---------- */
+function renderRows() {
+  const q = $('q').value.trim().toLowerCase();
+  const fr = $('fRoot').value, fl = $('fLetter').value;
+  const list = D.filter(d => {
+    if (fr && !d.a.some(a => a.k === fr)) return false;
+    if (fl && d.w[0].toUpperCase() !== fl) return false;
+    if (q && !(d.w.toLowerCase().includes(q) || d.z.includes(q) || d.a.some(a => a.k.includes(q)))) return false;
+    return true;
+  });
+  $('cnt').textContent = '共 ' + list.length + ' 词' + (fr ? ' · 词根「' + fr + '」家族' : '');
+  $('rows').innerHTML = list.slice(0, 300).map(d =>
+    '<tr><td><span class="wd" data-w="' + d.w + '">' + d.w + '</span> <span class="ipa">' + d.i + '</span> <span style="color:#94a3b8;font-size:12px">' + d.p + '</span></td>' +
+    '<td style="font-size:13px">' + d.z + '</td>' +
+    '<td>' + (d.a.map(chipHtml).join('') || '<span style="color:#cbd5e1;font-size:12px">—</span>') + '</td>' +
+    '<td><span class="speak" data-s="' + norm(d.w) + '">🔊</span></td></tr>').join('');
+}
+$('q').addEventListener('input', renderRows);
+$('fRoot').addEventListener('change', renderRows);
+$('fLetter').addEventListener('change', renderRows);
+$('btnSpeakAll').addEventListener('click', () => {
+  const rows = $('rows').querySelectorAll('.speak');
+  let i = 0; const t = setInterval(() => { if (i >= rows.length) { clearInterval(t); return; } speak(rows[i++].dataset.s); }, 1600);
+});
+
+/* ---------- 弹层 ---------- */
+$('rows').addEventListener('click', e => {
+  const s = e.target.closest('.speak'); if (s) { speak(s.dataset.s); return; }
+  const c = e.target.closest('.chip'); if (c) { $('fRoot').value = c.dataset.root; renderRows(); window.scrollTo(0, 0); return; }
+  const wd = e.target.closest('.wd'); if (!wd) return;
+  const d = D.find(x => x.w === wd.dataset.w);
+  $('pop').innerHTML = '<h3>' + d.w + ' <span class="ipa" style="font-size:14px">' + d.i + '</span> <span class="speak" data-s="' + norm(d.w) + '">🔊</span></h3>' +
+    '<div class="zh">' + d.z + '</div>' +
+    (d.a.length ? '<div class="rootline"><b>拆解</b><br>' + d.a.map(a => '<span class="chip ' + a.t + '">' + a.k + '</span> ' + typeCn[a.t] + (a.cn ? '：' + a.cn : '') + (a.o ? ' <span style="color:#94a3b8">(' + a.o + ')</span>' : '')).join('<br>') + '</div>' : '<div class="rootline" style="color:#94a3b8">这个词没有常见词根词缀，直接背。</div>') +
+    (d.e ? '<div class="ex">' + d.e + '<br>' + d.ez + '</div>' : '') +
+    (d.a.length ? '<div class="rootline" style="margin-top:8px"><b>同根词</b>：' + d.a.slice(0, 1).flatMap(a => (rootIdx[a.k] || []).filter(x => x.w !== d.w).slice(0, 6).map(x => x.w)).join('、') + '</div>' : '');
+  $('mask').classList.add('on');
+});
+$('mask').addEventListener('click', e => { if (e.target === $('mask')) $('mask').classList.remove('on'); });
+document.addEventListener('click', e => { const s = e.target.closest('.pop .speak'); if (s) speak(s.dataset.s); });
+
+/* ---------- 出卷 ---------- */
+function pool() {
+  const sc = $('gScope').value;
+  if (sc === 'rooted') return D.filter(d => d.a.length);
+  if (sc === 'a2') return D.filter(d => d.e);
+  return D;
+}
+function shuffled(arr, n) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); }
+const TYPE_NAME = { dict: '默写卷', mc: '翻译卷', root: '词根词缀练习卷' };
+
+$('btnGen').addEventListener('click', () => {
+  const type = $('gType').value, n = +$('gN').value;
+  let picks = shuffled(pool(), n);
+  if (!picks.length) { alert('这个范围里没有可出的词'); return; }
+  let qs = '', ans = '';
+  if (type === 'dict') {
+    picks.forEach((d, i) => {
+      const hint = $('gHint').checked && d.a.length ? ' <span class="hint">（提示：' + d.a.map(a => a.k).join(' + ') + '）</span>' : '';
+      qs += '<div class="q"><span class="no">' + (i + 1) + '.</span>' + d.z + hint + '</div>';
+      ans += (i + 1) + '. ' + d.w + '　';
+    });
+  } else if (type === 'mc') {
+    picks.forEach((d, i) => {
+      const wrong = shuffled(D.filter(x => x.w !== d.w && x.z !== d.z), 3);
+      const opts = shuffled([d].concat(wrong));
+      qs += '<div class="q"><span class="no">' + (i + 1) + '.</span><b style="color:var(--pri)">' + d.w + '</b>' +
+        '<div class="opts">' + opts.map((o, j) => '<span>' + 'ABCD'[j] + '. ' + o.z.split(/[，、]/)[0] + '</span>').join('') + '</div></div>';
+      ans += (i + 1) + '. ' + 'ABCD'[opts.indexOf(d)] + '（' + d.w + '）　';
+    });
+  } else {
+    picks = shuffled(D.filter(d => d.a.length), n);
+    if (!picks.length) { alert('没有带词根词缀的词'); return; }
+    picks.forEach((d, i) => {
+      const a = d.a[0];
+      qs += '<div class="q"><span class="no">' + (i + 1) + '.</span><b style="color:var(--pri2)">' + a.k + '</b>（' + typeCn[a.t] + (a.cn ? '·' + a.cn : '') + '）→ 写出含这个词根/词缀的 KET 单词：______</div>';
+      ans += (i + 1) + '. ' + d.w + '　';
+    });
+  }
+  const now = new Date();
+  const dateStr = (now.getMonth() + 1) + '月' + now.getDate() + '日';
+  $('sheet').innerHTML = '<div class="sheet-head"><h2>KET 单词' + TYPE_NAME[type] + ' · 板栗</h2>' +
+    '<div class="meta">日期：______ ' + dateStr + ' · 共 ' + picks.length + ' 题 · 得分：______</div></div>' +
+    '<div class="qgrid">' + qs + '</div>' +
+    '<div class="ans-title">答案（家长撕下保留）</div><div class="ans">' + ans + '</div>';
+  $('tabGen').click();
+});
+
+$('btnPrint').addEventListener('click', () => window.print());
+
+/* ---------- 切换 ---------- */
+function tab(name) {
+  $('tabBrowse').classList.toggle('on', name === 'b');
+  $('tabGen').classList.toggle('on', name === 'g');
+  $('pBrowse').classList.toggle('on', name === 'b');
+  $('pGen').classList.toggle('on', name === 'g');
+}
+$('tabBrowse').addEventListener('click', () => tab('b'));
+$('tabGen').addEventListener('click', () => tab('g'));
+
+renderRows();
+</script>
+</body>
+</html>
