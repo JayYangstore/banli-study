@@ -150,7 +150,7 @@ table.tt tr.special td.rowh { color:var(--primary); }
     <button class="nav" data-go="wordroot">📚 <span class="nm2">词根词典</span></button>
     <div class="grp">打 印</div>
     <button class="nav" data-go="mathgen">✖️ <span class="nm2">乘法出题</span></button>
-    <button class="nav" data-go="exam">🧪 <span class="nm2">英语试卷</span></button>
+    <button class="nav" data-go="examgen">🧬 <span class="nm2">试卷生成</span></button>
     <button class="nav" data-go="draft">📒 <span class="nm2">作业本</span></button>
     <div class="spacer"></div>
     <div class="theme-box">
@@ -197,10 +197,8 @@ const TOOLS = [
   { id:'dictation', icon:'🔤', name:'英语听写',  ds:'三上课本词 · 听写练习',      ic:'ic-green',  tag:'每天', url:'https://jayyangstore.github.io/dictation/' },
   { id:'wordroot',  icon:'📚', name:'词根词典',  ds:'三上/三下/六上 · 真人发音', ic:'ic-violet', tag:'每天', url:'wordroot/板栗词根工具-三上.html' },
   { id:'mathgen',   icon:'✖️', name:'乘法出题',  ds:'竖式练习生成 · 可打印',      ic:'ic-amber',  tag:'打印', url:'print/math-gen.html' },
-  { id:'exam',      icon:'🧪', name:'英语试卷',  ds:'期末水平卷 · 家长打印',      ic:'ic-rose',   tag:'打印', url:'print/exam-student.html' },
   { id:'examgen',    icon:'🧬', name:'试卷生成器', ds:'3-6年级教材 · 期中期末 · 随机生成', ic:'ic-rose',   tag:'打印', url:'print/exam-gen.html' },
-  { id:'draft',     icon:'📒', name:'作业本打印', ds:'田字/四线三格/草稿 11 种', ic:'ic-slate',  tag:'打印', url:'print/workbook.html' },
-  { id:'hanzi',     icon:'✍️', name:'汉字笔顺',  ds:'输入汉字/名字 → 逐笔描红', ic:'ic-amber',  tag:'打印', url:'print/workbook.html#hanzi' },
+  { id:'draft',     icon:'📒', name:'作业本打印', ds:'田字/四线三格/笔顺/草稿',   ic:'ic-slate',  tag:'打印', url:'print/workbook.html' },
 ];
 
 const store = {
