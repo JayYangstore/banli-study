@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KET 词汇摸底测试 · 板栗</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC",sans-serif;background:#f1f5f9;
+  color:#1e293b;line-height:1.7;min-height:100vh}
+.topbar{background:#1e3a8a;color:#fff;padding:14px 20px;position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.topbar .in{max-width:700px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.topbar h1{font-size:17px;font-weight:700;flex-shrink:0}
+.pbar{flex:1;height:7px;background:rgba(255,255,255,.25);border-radius:4px;overflow:hidden}
+.pbar i{display:block;height:100%;background:#4ade80;width:0;transition:width .3s}
+.pnum{font-size:13px;font-variant-numeric:tabular-nums;opacity:.9;min-width:56px;text-align:right}
+
+.wrap{max-width:700px;margin:0 auto;padding:20px}
+
+/* 起始页 */
+.start{background:#fff;border-radius:16px;padding:32px 26px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.start h2{font-size:23px;color:#1e3a8a;margin-bottom:6px}
+.start .sub{color:#64748b;margin-bottom:22px;font-size:14px}
+.rule{background:#eff6ff;border-left:4px solid #2563eb;padding:13px 16px;
+  border-radius:0 8px 8px 0;margin-bottom:18px;font-size:14px}
+.rule ol{margin-left:19px;margin-top:7px}
+.rule li{margin-bottom:5px}
+.lvls{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:22px}
+@media(max-width:560px){.lvls{grid-template-columns:1fr}}
+.lvl{background:#f8fafc;border:1px solid var(--border,#e2e8f0);border-radius:10px;padding:11px 13px}
+.lvl .n{font-weight:700;font-size:14px;margin-bottom:2px}
+.lvl .d{font-size:12.5px;color:#64748b}
+.lvl .c{font-size:12px;color:#94a3b8;margin-top:4px}
+.bigbtn{width:100%;background:#2563eb;color:#fff;border:0;border-radius:11px;
+  padding:16px;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit}
+.bigbtn:active{background:#1d4ed8}
+
+/* 答题页 */
+.hide{display:none}
+.qbox{background:#fff;border-radius:16px;padding:26px 24px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.qmeta{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.qtag{font-size:12px;background:#e0e7ff;color:#3730a3;padding:3px 11px;border-radius:11px;font-weight:700}
+.qtag.hard{background:#fee2e2;color:#991b1b}
+.qword{font-size:34px;font-weight:800;color:#0f172a;text-align:center;
+  margin:8px 0 4px;letter-spacing:.5px;word-break:break-word}
+.qphon{text-align:center;color:#94a3b8;font-size:13px;margin-bottom:24px;min-height:18px}
+.qphon button{background:none;border:0;color:#2563eb;font-size:12.5px;cursor:pointer;
+  text-decoration:underline;padding:2px 0;font-family:inherit}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+@media(max-width:560px){.opts{grid-template-columns:1fr}}
+.opt{background:#f8fafc;border:2px solid #e2e8f0;border-radius:11px;padding:15px 16px;
+  cursor:pointer;font-size:16px;text-align:left;transition:all .12s;font-family:inherit;color:#1e293b}
+.opt:active{background:#eff6ff;border-color:#2563eb}
+.opt.right{background:#dcfce7;border-color:#16a34a;font-weight:700}
+.opt.wrong{background:#fee2e2;border-color:#dc2626}
+.opt.dim{opacity:.45}
+.qnav{display:flex;gap:10px;margin-top:20px}
+.qnav button{flex:1;background:#f1f5f9;border:0;border-radius:10px;padding:13px;
+  font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;color:#475569}
+.qnav button:active{background:#e2e8f0}
+
+/* 结果页 */
+.score{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;
+  border-radius:16px;padding:28px 24px;text-align:center;margin-bottom:18px}
+.score .big{font-size:52px;font-weight:800;line-height:1.1}
+.score .of{opacity:.85;font-size:15px;margin-top:2px}
+.score .lvlname{background:rgba(255,255,255,.2);padding:6px 18px;border-radius:20px;
+  display:inline-block;margin-top:13px;font-weight:700;font-size:16px}
+.card{background:#fff;border-radius:14px;padding:22px 24px;margin-bottom:16px;
+  box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.card h3{font-size:17px;color:#1e40af;margin-bottom:13px;padding-bottom:8px;
+  border-bottom:2px solid #dbeafe}
+.bars{display:flex;flex-direction:column;gap:11px}
+.bar{display:flex;align-items:center;gap:11px;font-size:13.5px}
+.bar .nm{width:96px;flex-shrink:0;font-weight:600}
+.bar .tr{flex:1;height:22px;background:#f1f5f9;border-radius:11px;overflow:hidden}
+.bar .fl{height:100%;border-radius:11px;transition:width .6s}
+.bar .pc{width:62px;text-align:right;font-variant-numeric:tabular-nums;
+  color:#475569;font-size:13px}
+.advice{background:#f0fdf4;border-left:4px solid #16a34a;padding:14px 16px;
+  border-radius:0 8px 8px 0;margin-top:14px;font-size:14px}
+.advice.warn{background:#fff7ed;border-color:#ea580c}
+.advice.danger{background:#fef2f2;border-color:#dc2626}
+.advice h4{font-size:15px;margin-bottom:7px}
+.advice ul{margin-left:19px;margin-top:6px}
+.advice li{margin-bottom:4px}
+.wronglist{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:560px){.wronglist{grid-template-columns:1fr}}
+.witem{background:#fef2f2;border:1px solid #fecaca;border-radius:9px;padding:10px 13px;font-size:13.5px}
+.witem .w{font-weight:800;color:#b91c1c;font-size:15px}
+.witem .m{color:#64748b;font-size:12.5px}
+.witem .a{color:#16a34a;font-size:12.5px;font-weight:600}
+.gwrap{background:#fff;border-radius:14px;padding:22px 24px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.gwrap h3{font-size:17px;color:#1e40af;margin-bottom:8px}
+table.gt{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:12px}
+table.gt th{background:#eff6ff;color:#1e40af;padding:9px;text-align:left;
+  border:1px solid #bfdbfe;font-weight:700}
+table.gt td{padding:8px 9px;border:1px solid #e2e8f0}
+table.gt td.w{font-weight:700;color:#b91c1c}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="in">
+    <h1>KET 词汇摸底</h1>
+    <div class="pbar" id="pbar"><i id="pfill"></i></div>
+    <span class="pnum" id="pnum">0 / 177</span>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- 起始页 -->
+<div id="start" class="start">
+  <h2>KET 词汇摸底测试</h2>
+  <div class="sub">板栗专用 · 177 题 · 约 15 分钟 · 判断现在能不能开始备考 KET</div>
+
+  <div class="rule">
+    <b>怎么用</b>
+    <ol>
+      <li>一共 <b>177 题</b>，4 个难度层，由易到难</li>
+      <li>每题选 1 个中文意思，<b>不会就乱选</b>，不要跳过</li>
+      <li>做完立刻出结果，<b>自动定位词汇水平</b></li>
+      <li>结果会告诉你：现在能不能开始备考 KET、还差多少词</li>
+    </ol>
+  </div>
+
+  <div class="lvls">
+    <div class="lvl"><div class="n">L1 基础层</div>
+      <div class="d">课标小学水平</div><div class="c">44 题</div></div>
+    <div class="lvl"><div class="n">L2 进阶层</div>
+      <div class="d">小升初进阶</div><div class="c">44 题</div></div>
+    <div class="lvl"><div class="n">L3 主力层</div>
+      <div class="d">KET 核心区</div><div class="c">45 题</div></div>
+    <div class="lvl"><div class="n">L4 拔高层</div>
+      <div class="d">KET 上限</div><div class="c">44 题</div></div>
+  </div>
+
+  <div class="advice">
+    <h4>💡 测之前先说清楚</h4>
+    <ul style="margin-bottom:0">
+      <li><b>要诚实</b>：认识就选认识，不认识就乱选。猜对了也算错，那才是真实水平。</li>
+      <li><b>不要查词</b>：这是摸底不是练习，查了就失去意义。</li>
+      <li><b>让板栗自己做</b>：家长在旁边计时就行，不要提示。</li>
+      <li><b>可以中途停</b>：做累了先休息，下次接着做（进度会保存）。</li>
+    </ul>
+  </div>
+
+  <div style="height:18px"></div>
+  <button class="bigbtn" onclick="startTest()">开始测试</button>
+</div>
+
+<!-- 答题页 -->
+<div id="quiz" class="hide">
+  <div class="qbox">
+    <div class="qmeta">
+      <span class="qtag" id="qtag">基础层</span>
+      <span style="font-size:13px;color:#94a3b8" id="qidx"></span>
+    </div>
+    <div class="qword" id="qword"></div>
+    <div class="qphon" id="qphon"></div>
+    <div class="opts" id="qopts"></div>
+    <div class="qnav">
+      <button onclick="prevQ()">← 上一题</button>
+      <button onclick="nextQ()">下一题 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- 结果页 -->
+<div id="result" class="hide"></div>
+
+</div>
+
+<script>
+const QUESTIONS = [{"level": "L1", "word": "apple", "answer": "苹果", "options": ["通常", "有时", "假日", "苹果"]}, {"level": "L1", "word": "school", "answer": "学校", "options": ["写(过去式)", "买(过去式)", "学校", "有趣的"]}, {"level": "L1", "word": "water", "answer": "水", "options": ["朋友", "便宜的", "雨", "水"]}, {"level": "L1", "word": "family", "answer": "家庭", "options": ["在...之间", "危险的", "家庭", "早餐"]}, {"level": "L1", "word": "happy", "answer": "快乐的", "options": ["学校", "因为", "在...之间", "快乐的"]}, {"level": "L1", "word": "rain", "answer": "雨", "options": ["雨", "早餐", "厨房", "苹果"]}, {"level": "L1", "word": "clothes", "answer": "衣服", "options": ["早餐", "一起", "衣服", "美味的"]}, {"level": "L1", "word": "friend", "answer": "朋友", "options": ["抓住(过去式)", "朋友", "通常", "一起"]}, {"level": "L1", "word": "library", "answer": "图书馆", "options": ["图书馆", "昂贵的", "写(过去式)", "总是"]}, {"level": "L1", "word": "breakfast", "answer": "早餐", "options": ["仔细的", "早餐", "有趣的", "买(过去式)"]}, {"level": "L1", "word": "teacher", "answer": "老师", "options": ["困难的", "老师", "有趣的", "水"]}, {"level": "L1", "word": "holiday", "answer": "假日", "options": ["不同的", "衣服", "假日", "苹果"]}, {"level": "L1", "word": "kitchen", "answer": "厨房", "options": ["老师", "美味的", "写(过去式)", "厨房"]}, {"level": "L1", "word": "garden", "answer": "花园", "options": ["医院", "图书馆", "买(过去式)", "花园"]}, {"level": "L1", "word": "bicycle", "answer": "自行车", "options": ["苹果", "便宜的", "不同的", "自行车"]}, {"level": "L1", "word": "beautiful", "answer": "美丽的", "options": ["给(过去式)", "蔬菜", "美丽的", "学校"]}, {"level": "L1", "word": "different", "answer": "不同的", "options": ["学校", "不同的", "快乐的", "朋友"]}, {"level": "L1", "word": "important", "answer": "重要的", "options": ["家庭", "重要的", "因为", "自行车"]}, {"level": "L1", "word": "together", "answer": "一起", "options": ["困难的", "花园", "美味的", "一起"]}, {"level": "L1", "word": "always", "answer": "总是", "options": ["机场", "总是", "买(过去式)", "给(过去式)"]}, {"level": "L1", "word": "usually", "answer": "通常", "options": ["衣服", "家庭", "仔细的", "通常"]}, {"level": "L1", "word": "sometimes", "answer": "有时", "options": ["仔细的", "重要的", "总是", "有时"]}, {"level": "L1", "word": "because", "answer": "因为", "options": ["因为", "雨", "早餐", "在...之间"]}, {"level": "L1", "word": "before", "answer": "在...之前", "options": ["水", "老师", "在...之前", "图书馆"]}, {"level": "L1", "word": "between", "answer": "在...之间", "options": ["在...之间", "困难的", "仔细的", "图书馆"]}, {"level": "L1", "word": "hospital", "answer": "医院", "options": ["说(过去式)", "在...之间", "医院", "学校"]}, {"level": "L1", "word": "station", "answer": "车站", "options": ["博物馆", "车站", "老师", "在...之间"]}, {"level": "L1", "word": "airport", "answer": "机场", "options": ["机场", "老师", "因为", "医院"]}, {"level": "L1", "word": "museum", "answer": "博物馆", "options": ["衣服", "博物馆", "有趣的", "图书馆"]}, {"level": "L1", "word": "restaurant", "answer": "餐馆", "options": ["一起", "餐馆", "雨", "抓住(过去式)"]}, {"level": "L1", "word": "vegetable", "answer": "蔬菜", "options": ["说(过去式)", "蔬菜", "在...之前", "衣服"]}, {"level": "L1", "word": "delicious", "answer": "美味的", "options": ["早餐", "美味的", "博物馆", "餐馆"]}, {"level": "L1", "word": "expensive", "answer": "昂贵的", "options": ["昂贵的", "朋友", "在...之间", "医院"]}, {"level": "L1", "word": "cheap", "answer": "便宜的", "options": ["便宜的", "学校", "家庭", "仔细的"]}, {"level": "L1", "word": "interesting", "answer": "有趣的", "options": ["医院", "危险的", "有趣的", "困难的"]}, {"level": "L1", "word": "difficult", "answer": "困难的", "options": ["困难的", "因为", "老师", "通常"]}, {"level": "L1", "word": "careful", "answer": "仔细的", "options": ["苹果", "衣服", "通常", "仔细的"]}, {"level": "L1", "word": "quiet", "answer": "安静的", "options": ["博物馆", "安静的", "在...之前", "自行车"]}, {"level": "L1", "word": "dangerous", "answer": "危险的", "options": ["危险的", "困难的", "昂贵的", "便宜的"]}, {"level": "L1", "word": "bought", "answer": "买(过去式)", "options": ["蔬菜", "买(过去式)", "朋友", "有趣的"]}, {"level": "L1", "word": "caught", "answer": "抓住(过去式)", "options": ["雨", "抓住(过去式)", "重要的", "医院"]}, {"level": "L1", "word": "wrote", "answer": "写(过去式)", "options": ["在...之前", "写(过去式)", "老师", "医院"]}, {"level": "L1", "word": "spoke", "answer": "说(过去式)", "options": ["博物馆", "说(过去式)", "不同的", "蔬菜"]}, {"level": "L1", "word": "gave", "answer": "给(过去式)", "options": ["给(过去式)", "苹果", "美味的", "买(过去式)"]}, {"level": "L2", "word": "adventure", "answer": "冒险", "options": ["已经", "冒险", "小心的", "记得"]}, {"level": "L2", "word": "airport", "answer": "机场", "options": ["虽然", "城堡", "机场", "危险"]}, {"level": "L2", "word": "animal", "answer": "动物", "options": ["旅程", "动物", "好奇的", "消息"]}, {"level": "L2", "word": "careful", "answer": "小心的", "options": ["机场", "小心的", "好奇的", "旅程"]}, {"level": "L2", "word": "castle", "answer": "城堡", "options": ["递送", "承诺", "城堡", "聪明的"]}, {"level": "L2", "word": "clever", "answer": "聪明的", "options": ["特别的", "天气", "虽然", "聪明的"]}, {"level": "L2", "word": "comfortable", "answer": "舒适的", "options": ["舒适的", "冒险", "天气", "特别的"]}, {"level": "L2", "word": "curious", "answer": "好奇的", "options": ["虽然", "小心的", "机场", "好奇的"]}, {"level": "L2", "word": "danger", "answer": "危险", "options": ["出现", "最喜欢的", "科学", "危险"]}, {"level": "L2", "word": "deliver", "answer": "递送", "options": ["岛屿", "机场", "科学", "递送"]}, {"level": "L2", "word": "discover", "answer": "发现", "options": ["动物", "发现", "雨伞", "虽然"]}, {"level": "L2", "word": "envelope", "answer": "信封", "options": ["信封", "搬运", "欢迎", "注意"]}, {"level": "L2", "word": "excited", "answer": "兴奋的", "options": ["兴奋的", "注意", "搬运", "危险"]}, {"level": "L2", "word": "favourite", "answer": "最喜欢的", "options": ["兴奋的", "冒险", "最喜欢的", "注意"]}, {"level": "L2", "word": "forest", "answer": "森林", "options": ["森林", "好奇的", "搬运", "薪水"]}, {"level": "L2", "word": "island", "answer": "岛屿", "options": ["可怕的", "好奇的", "冒险", "岛屿"]}, {"level": "L2", "word": "journey", "answer": "旅程", "options": ["收到", "旅程", "舒适的", "另一个"]}, {"level": "L2", "word": "machine", "answer": "机器", "options": ["问题", "机场", "机器", "天气"]}, {"level": "L2", "word": "message", "answer": "消息", "options": ["问题", "回答", "消息", "另一个"]}, {"level": "L2", "word": "mirror", "answer": "镜子", "options": ["镜子", "动物", "特别的", "记得"]}, {"level": "L2", "word": "neighbour", "answer": "邻居", "options": ["承诺", "地址", "邻居", "回答"]}, {"level": "L2", "word": "notice", "answer": "注意", "options": ["冒险", "回答", "聪明的", "注意"]}, {"level": "L2", "word": "promise", "answer": "承诺", "options": ["危险", "承诺", "虽然", "可怕的"]}, {"level": "L2", "word": "question", "answer": "问题", "options": ["雨伞", "问题", "回答", "岛屿"]}, {"level": "L2", "word": "receive", "answer": "收到", "options": ["记得", "收到", "注意", "特别的"]}, {"level": "L2", "word": "remember", "answer": "记得", "options": ["记得", "森林", "买过", "邻居"]}, {"level": "L2", "word": "salary", "answer": "薪水", "options": ["镜子", "邻居", "地址", "薪水"]}, {"level": "L2", "word": "science", "answer": "科学", "options": ["舒适的", "承诺", "科学", "邻居"]}, {"level": "L2", "word": "special", "answer": "特别的", "options": ["特别的", "邻居", "机器", "生意"]}, {"level": "L2", "word": "terrible", "answer": "可怕的", "options": ["可怕的", "另一个", "冒险", "好奇的"]}, {"level": "L2", "word": "though", "answer": "虽然", "options": ["最喜欢的", "虽然", "消息", "镜子"]}, {"level": "L2", "word": "travel", "answer": "旅行", "options": ["机场", "舒适的", "旅行", "回答"]}, {"level": "L2", "word": "umbrella", "answer": "雨伞", "options": ["森林", "发现", "雨伞", "欢迎"]}, {"level": "L2", "word": "weather", "answer": "天气", "options": ["天气", "危险", "动物", "虽然"]}, {"level": "L2", "word": "welcome", "answer": "欢迎", "options": ["递送", "欢迎", "承诺", "城堡"]}, {"level": "L2", "word": "address", "answer": "地址", "options": ["地址", "岛屿", "机器", "旅程"]}, {"level": "L2", "word": "already", "answer": "已经", "options": ["已经", "聪明的", "旅程", "可怕的"]}, {"level": "L2", "word": "although", "answer": "虽然", "options": ["发现", "虽然", "搬运", "危险"]}, {"level": "L2", "word": "another", "answer": "另一个", "options": ["另一个", "最喜欢的", "雨伞", "镜子"]}, {"level": "L2", "word": "answer", "answer": "回答", "options": ["欢迎", "回答", "森林", "递送"]}, {"level": "L2", "word": "appear", "answer": "出现", "options": ["城堡", "雨伞", "消息", "出现"]}, {"level": "L2", "word": "bought", "answer": "买过", "options": ["买过", "最喜欢的", "冒险", "已经"]}, {"level": "L2", "word": "business", "answer": "生意", "options": ["机器", "生意", "小心的", "镜子"]}, {"level": "L2", "word": "carry", "answer": "搬运", "options": ["记得", "雨伞", "虽然", "搬运"]}, {"level": "L3", "word": "ability", "answer": "能力", "options": ["能力", "常见的", "安慰", "达成"]}, {"level": "L3", "word": "accept", "answer": "接受", "options": ["优势", "接受", "吸引", "自信的"]}, {"level": "L3", "word": "account", "answer": "账户", "options": ["焦虑的", "账户", "包含", "方便的"]}, {"level": "L3", "word": "achieve", "answer": "达成", "options": ["职业生涯", "比较", "相信", "达成"]}, {"level": "L3", "word": "active", "answer": "积极的", "options": ["关心", "文化", "能力", "积极的"]}, {"level": "L3", "word": "admire", "answer": "钦佩", "options": ["方便的", "确定的", "钦佩", "基本的"]}, {"level": "L3", "word": "advantage", "answer": "优势", "options": ["比较", "同意", "优势", "达成"]}, {"level": "L3", "word": "affect", "answer": "影响", "options": ["影响", "文化", "常见的", "考虑"]}, {"level": "L3", "word": "agree", "answer": "同意", "options": ["声称", "借入", "同意", "集中"]}, {"level": "L3", "word": "allow", "answer": "允许", "options": ["允许", "比较", "关心", "同意"]}, {"level": "L3", "word": "amount", "answer": "数量", "options": ["积极的", "声称", "账户", "数量"]}, {"level": "L3", "word": "ancient", "answer": "古代的", "options": ["吸引", "古代的", "文化", "常见的"]}, {"level": "L3", "word": "announce", "answer": "宣布", "options": ["宣布", "考虑", "挑战", "道歉"]}, {"level": "L3", "word": "anxious", "answer": "焦虑的", "options": ["益处", "积极的", "焦虑的", "比较"]}, {"level": "L3", "word": "apologise", "answer": "道歉", "options": ["关心", "道歉", "焦虑的", "性格"]}, {"level": "L3", "word": "appear", "answer": "出现", "options": ["连接", "继续", "出现", "吸引"]}, {"level": "L3", "word": "arrange", "answer": "安排", "options": ["积极的", "数量", "安排", "包含"]}, {"level": "L3", "word": "attend", "answer": "参加", "options": ["自信的", "参加", "影响", "考虑"]}, {"level": "L3", "word": "attract", "answer": "吸引", "options": ["影响", "包含", "吸引", "宣布"]}, {"level": "L3", "word": "balance", "answer": "平衡", "options": ["平衡", "安排", "数量", "运动"]}, {"level": "L3", "word": "basic", "answer": "基本的", "options": ["基本的", "声称", "考虑", "参加"]}, {"level": "L3", "word": "behave", "answer": "表现", "options": ["常见的", "表现", "抱怨", "运动"]}, {"level": "L3", "word": "believe", "answer": "相信", "options": ["运动", "相信", "关心", "出现"]}, {"level": "L3", "word": "benefit", "answer": "益处", "options": ["关心", "钦佩", "道歉", "益处"]}, {"level": "L3", "word": "borrow", "answer": "借入", "options": ["包含", "确定的", "借入", "基本的"]}, {"level": "L3", "word": "brief", "answer": "简短的", "options": ["确定的", "抱怨", "出现", "简短的"]}, {"level": "L3", "word": "campaign", "answer": "运动", "options": ["表现", "运动", "职业生涯", "平衡"]}, {"level": "L3", "word": "career", "answer": "职业生涯", "options": ["基本的", "职业生涯", "常见的", "数量"]}, {"level": "L3", "word": "certain", "answer": "确定的", "options": ["基本的", "优势", "确定的", "达成"]}, {"level": "L3", "word": "challenge", "answer": "挑战", "options": ["优势", "挑战", "能力", "达成"]}, {"level": "L3", "word": "character", "answer": "性格", "options": ["包含", "钦佩", "吸引", "性格"]}, {"level": "L3", "word": "claim", "answer": "声称", "options": ["文化", "声称", "简短的", "古代的"]}, {"level": "L3", "word": "comfort", "answer": "安慰", "options": ["安慰", "运动", "表现", "达成"]}, {"level": "L3", "word": "common", "answer": "常见的", "options": ["钦佩", "继续", "职业生涯", "常见的"]}, {"level": "L3", "word": "compare", "answer": "比较", "options": ["比较", "益处", "影响", "宣布"]}, {"level": "L3", "word": "complain", "answer": "抱怨", "options": ["包含", "接受", "抱怨", "声称"]}, {"level": "L3", "word": "concentrate", "answer": "集中", "options": ["包含", "考虑", "简短的", "集中"]}, {"level": "L3", "word": "concern", "answer": "关心", "options": ["关心", "积极的", "影响", "声称"]}, {"level": "L3", "word": "confident", "answer": "自信的", "options": ["性格", "安慰", "钦佩", "自信的"]}, {"level": "L3", "word": "connect", "answer": "连接", "options": ["连接", "宣布", "挑战", "平衡"]}, {"level": "L3", "word": "consider", "answer": "考虑", "options": ["声称", "积极的", "考虑", "基本的"]}, {"level": "L3", "word": "contain", "answer": "包含", "options": ["包含", "考虑", "自信的", "出现"]}, {"level": "L3", "word": "continue", "answer": "继续", "options": ["继续", "安慰", "参加", "钦佩"]}, {"level": "L3", "word": "convenient", "answer": "方便的", "options": ["继续", "考虑", "出现", "方便的"]}, {"level": "L3", "word": "culture", "answer": "文化", "options": ["文化", "确定的", "允许", "积极的"]}, {"level": "L4", "word": "achieve", "answer": "实现", "options": ["容量", "交流", "欣赏", "实现"]}, {"level": "L4", "word": "admire", "answer": "钦佩", "options": ["培养", "钦佩", "强调", "显然"]}, {"level": "L4", "word": "analyse", "answer": "分析", "options": ["集中", "相当大的", "竞争", "分析"]}, {"level": "L4", "word": "apparently", "answer": "显然", "options": ["可获得的", "自信", "批评", "显然"]}, {"level": "L4", "word": "appreciate", "answer": "欣赏", "options": ["高效的", "巨大的", "欣赏", "减少"]}, {"level": "L4", "word": "attitude", "answer": "态度", "options": ["下降", "态度", "交流", "评估"]}, {"level": "L4", "word": "available", "answer": "可获得的", "options": ["交流", "可获得的", "奉献", "明显的"]}, {"level": "L4", "word": "awareness", "answer": "意识", "options": ["情况", "实现", "评估", "意识"]}, {"level": "L4", "word": "behaviour", "answer": "行为", "options": ["超过", "实现", "分发", "行为"]}, {"level": "L4", "word": "beneficial", "answer": "有益的", "options": ["有益的", "批评", "交流", "自信"]}, {"level": "L4", "word": "capacity", "answer": "容量", "options": ["欣赏", "竞争", "有益的", "容量"]}, {"level": "L4", "word": "circumstance", "answer": "情况", "options": ["欣赏", "情况", "分发", "遭遇"]}, {"level": "L4", "word": "communicate", "answer": "交流", "options": ["强调", "交流", "欣赏", "国内的"]}, {"level": "L4", "word": "compete", "answer": "竞争", "options": ["竞争", "决定", "下降", "十年"]}, {"level": "L4", "word": "complex", "answer": "复杂的", "options": ["复杂的", "可获得的", "高效的", "态度"]}, {"level": "L4", "word": "concentrate", "answer": "集中", "options": ["容量", "强调", "集中", "决定"]}, {"level": "L4", "word": "confident", "answer": "自信", "options": ["最终", "相当大的", "自信", "奉献"]}, {"level": "L4", "word": "conscious", "answer": "有意识的", "options": ["明显的", "建立", "显然", "有意识的"]}, {"level": "L4", "word": "considerable", "answer": "相当大的", "options": ["态度", "遭遇", "集中", "相当大的"]}, {"level": "L4", "word": "constant", "answer": "持续的", "options": ["相当大的", "竞争", "说服", "持续的"]}, {"level": "L4", "word": "contribute", "answer": "贡献", "options": ["容量", "贡献", "奉献", "超过"]}, {"level": "L4", "word": "convince", "answer": "说服", "options": ["合作", "减少", "交流", "说服"]}, {"level": "L4", "word": "cooperate", "answer": "合作", "options": ["合作", "奉献", "贡献", "十年"]}, {"level": "L4", "word": "criticise", "answer": "批评", "options": ["态度", "有意识的", "明显的", "批评"]}, {"level": "L4", "word": "cultivate", "answer": "培养", "options": ["决定", "超过", "培养", "减少"]}, {"level": "L4", "word": "decade", "answer": "十年", "options": ["可获得的", "说服", "十年", "奉献"]}, {"level": "L4", "word": "decline", "answer": "下降", "options": ["超过", "下降", "培养", "交流"]}, {"level": "L4", "word": "dedicate", "answer": "奉献", "options": ["实现", "国内的", "巨大的", "奉献"]}, {"level": "L4", "word": "demonstrate", "answer": "证明", "options": ["培养", "显然", "国内的", "证明"]}, {"level": "L4", "word": "determine", "answer": "决定", "options": ["必要的", "国内的", "决定", "意识"]}, {"level": "L4", "word": "diminish", "answer": "减少", "options": ["容量", "巨大的", "说服", "减少"]}, {"level": "L4", "word": "distinct", "answer": "明显的", "options": ["交流", "明显的", "持续的", "态度"]}, {"level": "L4", "word": "distribute", "answer": "分发", "options": ["分发", "奉献", "决定", "交流"]}, {"level": "L4", "word": "domestic", "answer": "国内的", "options": ["分发", "下降", "国内的", "行为"]}, {"level": "L4", "word": "efficient", "answer": "高效的", "options": ["奉献", "实现", "分析", "高效的"]}, {"level": "L4", "word": "emphasise", "answer": "强调", "options": ["持续的", "态度", "强调", "明显的"]}, {"level": "L4", "word": "encounter", "answer": "遭遇", "options": ["自信", "态度", "国内的", "遭遇"]}, {"level": "L4", "word": "enormous", "answer": "巨大的", "options": ["巨大的", "钦佩", "明显的", "培养"]}, {"level": "L4", "word": "essential", "answer": "必要的", "options": ["必要的", "合作", "遭遇", "培养"]}, {"level": "L4", "word": "establish", "answer": "建立", "options": ["遭遇", "集中", "建立", "可获得的"]}, {"level": "L4", "word": "evaluate", "answer": "评估", "options": ["评估", "高效的", "可获得的", "决定"]}, {"level": "L4", "word": "eventually", "answer": "最终", "options": ["贡献", "行为", "批评", "最终"]}, {"level": "L4", "word": "evident", "answer": "明显的", "options": ["自信", "巨大的", "明显的", "评估"]}, {"level": "L4", "word": "exceed", "answer": "超过", "options": ["实现", "超过", "意识", "必要的"]}];
+const LVLNAME = {L1:'基础层',L2:'进阶层',L3:'主力层',L4:'拔高层'};
+const KEY = 'ket_test_v1';
+
+let cur = 0, picks = {}, startAt = 0;
+
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify({picks,cur})); }catch(e){} }
+function load(){
+  try{
+    const d = JSON.parse(localStorage.getItem(KEY)||'null');
+    return d ? {picks:d.picks||{}, cur:d.cur||0} : null;
+  }catch(e){ return null; }
+}
+
+function startTest(){
+  const s = load();
+  if(s && Object.keys(s.picks).length){
+    if(confirm('检测到上次做到第 '+(s.cur+1)+' 题（已答 '+Object.keys(s.picks).length+' 题）。继续还是重来？\n\n点"确定"继续，点"取消"重新开始')){
+      picks = s.picks; cur = s.cur;
+    } else { picks = {}; cur = 0; localStorage.removeItem(KEY); }
+  }
+  startAt = Date.now();
+  document.getElementById('start').classList.add('hide');
+  document.getElementById('quiz').classList.remove('hide');
+  renderQ();
+}
+
+function renderQ(){
+  const q = QUESTIONS[cur];
+  document.getElementById('pfill').style.width = ((cur+1)/QUESTIONS.length*100)+'%';
+  document.getElementById('pnum').textContent = (cur+1)+' / '+QUESTIONS.length;
+  document.getElementById('qidx').textContent = '第 '+(cur+1)+' 题';
+
+  const tag = document.getElementById('qtag');
+  tag.textContent = LVLNAME[q.level];
+  tag.className = 'qtag' + (q.level==='L3'||q.level==='L4' ? ' hard':'');
+
+  document.getElementById('qword').textContent = q.word;
+  document.getElementById('qphon').innerHTML =
+    '<button onclick="say(\''+q.word+'\')">🔊 听发音</button>';
+
+  const box = document.getElementById('qopts');
+  box.innerHTML = '';
+  q.options.forEach(o=>{
+    const b = document.createElement('button');
+    b.className = 'opt'; b.textContent = o;
+    b.onclick = ()=>choose(q.answer, o, b);
+    box.appendChild(b);
+  });
+
+  if(picks[q.word]) markRow(q.word);
+}
+
+function choose(correct, chosen, btn){
+  if(picks[currentWord()]) return;
+  picks[currentWord()] = chosen;
+  save();
+  markRow(currentWord());
+  setTimeout(()=>{ if(cur < QUESTIONS.length-1){ cur++; save(); renderQ(); }
+                   else { cur++; save(); showResult(); } }, 240);
+}
+
+function currentWord(){ return QUESTIONS[cur].word; }
+
+function markRow(word){
+  const q = QUESTIONS.find(x=>x.word===word);
+  const btns = document.querySelectorAll('#qopts .opt');
+  btns.forEach(b=>{
+    b.classList.remove('right','wrong','dim');
+    if(b.textContent === q.answer) b.classList.add('right');
+    else if(b.textContent === picks[word]) b.classList.add('wrong');
+    else b.classList.add('dim');
+  });
+}
+
+function prevQ(){ if(cur>0){ cur--; save(); renderQ(); } }
+function nextQ(){
+  if(cur < QUESTIONS.length-1){ cur++; save(); renderQ(); }
+  else showResult();
+}
+
+function say(w){
+  if(!window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(w);
+  u.lang='en-GB'; u.rate=0.85;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+
+function showResult(){
+  document.getElementById('start').classList.add('hide');
+  document.getElementById('quiz').classList.add('hide');
+  document.getElementById('pbar').style.display='none';
+  document.getElementById('pnum').textContent = '测试完成';
+  const el = document.getElementById('result');
+  el.classList.remove('hide');
+  el.innerHTML = buildResult();
+  localStorage.removeItem(KEY);
+  window.scrollTo(0,0);
+}
+
+function buildResult(){
+  const mins = Math.max(1, Math.round((Date.now()-startAt)/60000));
+  const stat = {L1:{r:0,t:0},L2:{r:0,t:0},L3:{r:0,t:0},L4:{r:0,t:0}};
+  const wrong = [];
+
+  QUESTIONS.forEach(q=>{
+    stat[q.level].t++;
+    const p = picks[q.word];
+    if(p === q.answer) stat[q.level].r++;
+    else wrong.push({w:q.word, right:q.answer, got:p||'（未作答）', lv:q.level});
+  });
+
+  const totT = QUESTIONS.length;
+  const totR = stat.L1.r+stat.L2.r+stat.L3.r+stat.L4.r;
+  const pct = Math.round(totR/totT*100);
+
+  // 词汇量估算
+  const est = Math.round((stat.L1.r/44)*400 + (stat.L2.r/44)*500 +
+                         (stat.L3.r/45)*500 + (stat.L4.r/44)*400);
+  // 蓝思值估算：词汇量映射 + 拔高层正确率微调（±50L）
+  const l4p = stat.L4.t ? (stat.L4.r/stat.L4.t) : 0;
+  let lx;
+  if (est < 300)      lx = {lo:100, hi:300, band:'绘本 / 分级读物起步', books:'Oxford Reading Tree、RAZ aa–C'};
+  else if (est < 600) lx = {lo:300, hi:500, band:'分级读物 → 初级桥梁书', books:'RAZ D–J、苍蝇小子 Fly Guy、Henry and Mudge'};
+  else if (est < 900) lx = {lo:500, hi:650, band:'初级章节书', books:'Magic Tree House 神奇树屋、Junie B. Jones'};
+  else if (est < 1200) lx = {lo:650, hi:800, band:'中级章节书', books:'夏洛的网 Charlotte\u0027s Web、Roald Dahl 系列'};
+  else if (est < 1500) lx = {lo:800, hi:950, band:'高级章节书 / 初级原版小说', books:'Harry Potter 1–3、Percy Jackson'};
+  else                lx = {lo:950, hi:1100, band:'原版少年小说', books:'Harry Potter 全系列、猫武士 Warriors'};
+  lx.lo = Math.max(50, lx.lo + (l4p >= 0.5 ? 50 : l4p <= 0.2 && est > 600 ? -50 : 0));
+  lx.hi = lx.hi + (l4p >= 0.5 ? 50 : l4p <= 0.2 && est > 600 ? -50 : 0);
+
+  let verdict, adviceCls, adviceTitle, advice;
+  const p3 = Math.round((stat.L3.r/stat.L3.t)*100);
+  const core = stat.L3.r + stat.L4.r;
+
+  if(pct >= 85 && p3 >= 75){ verdict='可以冲KET 卓越'; adviceCls='';
+    adviceTitle='基础扎实，可以进入系统备考阶段';
+    advice=['<b>现在就可以开始系统备考</b>，走 PowerUp / Prepare! 教材路线',
+            '建议 2027 年春季场（4-5 月）冲卓越',
+            '每周 2-3 次专项练习 + 1 次口语',
+            '重点补<b>写作和口语</b>——词汇已经够了，这两项是短板'];
+  }
+  else if(pct >= 70){ verdict='可以备考KET，目标Merit'; adviceCls='';
+    adviceTitle='基础不错，还需 3-4 个月系统学';
+    advice=['<b>可以开始备考</b>，走 PowerUp / Prepare! 路线',
+            '建议 2027 年春季场（4-5 月）',
+            '先补 L3 主力层的漏词，这是提分关键',
+            '口语现在开始练，不要留到考前'];
+  }
+  else if(pct >= 50){ verdict='需要先打地基'; adviceCls='warn';
+    adviceTitle='词汇量还不够，建议先花 3-4 个月打基础';
+    advice=['<b>暂时不急着报名</b>，先把基础打牢',
+            '每天 15 分钟分级读物（RAZ 3-4 / 牛津树 5-6）',
+            '每周 1 次剑桥少儿英语 Flyers 级别练习',
+            '目标 3 个月内把词汇拉到 <b>1000+</b>，再进系统备考',
+            '如果一定要考，选 2027 年下半年，不冒险'];
+  }
+  else { verdict='建议从剑桥少儿体系重头学'; adviceCls='danger';
+    adviceTitle='基础偏弱，直接上 KET 会很吃力';
+    advice=['<b>不建议 2027 年上半年考</b>',
+            '从剑桥少儿英语 Starters→Movers→Flyers 重新走一遍',
+            '先把校内英语提到 95+，这是底线',
+            '每天 20 分钟原版音频+ 分级读物，重在习惯不 in 强度',
+            '目标：2027 年底或 2028 年再考 KET'];
+  }
+
+  const bars = ['L1','L2','L3','L4'].map(k=>{
+    const s = stat[k], p = Math.round(s.r/s.t*100);
+    const col = p>=80?'#16a34a':p>=60?'#f59e0b':'#dc2626';
+    return '<div class="bar"><div class="nm">'+LVLNAME[k]+'</div>'+
+           '<div class="tr"><div class="fl" style="width:'+p+'%;background:'+col+'"></div></div>'+
+           '<div class="pc">'+s.r+'/'+s.t+'</div></div>';
+  }).join('');
+
+  const wlist = wrong.length
+    ? '<div class="wronglist">' + wrong.slice(0,40).map(x=>
+        '<div class="witem"><div class="w">'+x.w+'</div>'+
+        '<div class="a">✓ '+x.right+'</div>'+
+        '<div class="m">你选：'+x.got+'</div></div>').join('') + '</div>' +
+      (wrong.length>40 ? '<div style="margin-top:12px;font-size:13px;color:#94a3b8">还有 '+(wrong.length-40)+' 个错词...</div>' : '')
+    : '<div style="text-align:center;padding:22px;color:#16a34a;font-weight:700">全对！零错误 🎉</div>';
+
+  return `
+  <div class="score">
+    <div class="big">${totR}<span style="font-size:24px;opacity:.7"> / ${totT}</span></div>
+    <div class="of">正确率 ${pct}% · 用时 ${mins} 分钟</div>
+    <div class="lvlname">${verdict}</div>
+  </div>
+
+  <div class="card">
+    <h3>各层正确率</h3>
+    <div class="bars">${bars}</div>
+    <div class="advice ${adviceCls}">
+      <h4>${adviceTitle}</h4>
+      <ul>${advice.map(a=>'<li>'+a+'</li>').join('')}</ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>词汇量估算</h3>
+    <table class="gt">
+      <tr><td style="width:40%">估算当前词汇量</td><td><b style="color:#1e40af;font-size:19px">约 ${est} 词</b></td></tr>
+      <tr><td>KET 要求</td><td><b>1500-1800 词</b></td></tr>
+      <tr><td>还差</td><td><b style="color:${est>=1500?'#16a34a':'#dc2626'}">${est>=1500?'已达目标':'约 '+(1500-est)+' 词'}</b></td></tr>
+    </table>
+    <div class="advice" style="margin-top:12px">
+      <b>估算方法</b>：各层正确率 × 该层代表词汇量加总。这是粗略估计，用于判断大致位置，不是精确测试。
+      要精确值请用专业词汇量测试（如 <code>cambridgeenglish.org</code> 官方词汇量表或百词斩的词汇量测试）。
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>蓝思值（Lexile）估算</h3>
+    <table class="gt">
+      <tr><td style="width:40%">估算蓝思值区间</td><td><b style="color:#7c3aed;font-size:19px">${lx.lo}L – ${lx.hi}L</b></td></tr>
+      <tr><td>当前阅读阶段</td><td><b>${lx.band}</b></td></tr>
+      <tr><td>适合的英文书</td><td>${lx.books}</td></tr>
+    </table>
+    <div class="advice" style="margin-top:12px">
+      <b>说明</b>：蓝思值由词汇量估算映射而来（词汇量越大、拔高层正确率越高，蓝思值越高），用于挑书参考——
+      选比这个区间略低 100L 的书读起来最舒服，略高 100L 的书有挑战。<b>非官方测试</b>，精确蓝思值需做
+      MetaMetrics 官方 Lexile 测试或 scholastic SRI。
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>错词本（${wrong.length} 个）</h3>
+    <div style="font-size:13.5px;color:#64748b;margin-bottom:13px">
+      这些词要抄到本子上反复过。建议每天早上过一遍，连续 1 周能记住 70%。
+    </div>
+    ${wlist}
+  </div>
+
+  <div class="gwrap">
+    <h3>下一步</h3>
+    <div class="advice">
+      <b>按这个水平对应的时间表：</b>
+      <table class="gt">
+        <tr><th>你的水平</th><th>建议动作</th></tr>
+        <tr><td class="w">≥85%</td><td>立刻进系统备考，2027 春考冲卓越</td></tr>
+        <tr><td class="w">70-84%</td><td>3-4 个月系统学，2027 春考</td></tr>
+        <tr><td class="w">50-69%</td><td>先打地基 3-4 个月，2027 下半年考</td></tr>
+        <tr><td class="w">&lt;50%</td><td>从剑桥少儿体系重头学，2027 底或 2028 考</td></tr>
+      </table>
+    </div>
+    <button class="bigbtn" style="margin-top:16px;background:#475569" onclick="location.reload()">
+      再测一次 / 返回首页
+    </button>
+  </div>`;
+}
+
+document.getElementById('pnum').textContent = '0 / ' + QUESTIONS.length;
+</script>
+</body>
+</html>

@@ -196,6 +196,7 @@ const TOOLS = [
   { id:'math',      icon:'➗', name:'数学闯关',  ds:'台阶闯关 · 843 题自动判分', ic:'ic-teal',   tag:'每天', url:'https://jayyangstore.github.io/jw-l3-homework/' },
   { id:'dictation', icon:'🔤', name:'英语听写',  ds:'三上课本词 · 听写练习',      ic:'ic-green',  tag:'每天', url:'https://jayyangstore.github.io/dictation/' },
   { id:'wordroot',  icon:'📚', name:'词根词典',  ds:'三上/三下/六上 · 真人发音', ic:'ic-violet', tag:'每天', url:'wordroot/板栗词根工具-三上.html' },
+  { id:'lexile',   icon:'📊', name:'蓝思值测试', ds:'KET 词汇摸底 · Lexile 估算', ic:'ic-violet', tag:'每天', url:'ket.html' },
   { id:'mathgen',   icon:'✖️', name:'乘法出题',  ds:'竖式练习生成 · 可打印',      ic:'ic-amber',  tag:'打印', url:'print/math-gen.html' },
   { id:'examgen',    icon:'🧬', name:'试卷生成器', ds:'3-6年级教材 · 期中期末 · 随机生成', ic:'ic-rose',   tag:'打印', url:'print/exam-gen.html' },
   { id:'draft',     icon:'📒', name:'作业本打印', ds:'田字/四线三格/笔顺/草稿',   ic:'ic-slate',  tag:'打印', url:'print/workbook.html' },
@@ -307,7 +308,7 @@ function makeCard(t){
   d.onclick = () => openTool(t.id);
   return d;
 }
-TOOLS.slice(0,4).forEach(t => $('#cardsLearn').appendChild(makeCard(t)));
+TOOLS.slice(0,5).forEach(t => $('#cardsLearn').appendChild(makeCard(t)));
 TOOLS.slice(4).forEach(t => $('#cardsPrint').appendChild(makeCard(t)));
 
 /* ===== 工具视图 ===== */
