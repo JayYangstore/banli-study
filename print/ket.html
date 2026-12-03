@@ -164,7 +164,10 @@ $('rows').addEventListener('click', e => {
   const d = D.find(x => x.w === wd.dataset.w);
   $('pop').innerHTML = '<h3>' + d.w + ' <span class="ipa" style="font-size:14px">' + d.i + '</span> <span class="speak" data-s="' + norm(d.w) + '">🔊</span></h3>' +
     '<div class="zh">' + d.z + '</div>' +
-    (d.a.length ? '<div class="rootline"><b>拆解</b><br>' + d.a.map(a => '<span class="chip ' + a.t + '">' + a.k + '</span> ' + typeCn[a.t] + (a.cn ? '：' + a.cn : '') + (a.o ? ' <span style="color:#94a3b8">(' + a.o + ')</span>' : '')).join('<br>') + '</div>' : '<div class="rootline" style="color:#94a3b8">这个词没有常见词根词缀，直接背。</div>') +
+    (d.a.length ? '<div class="rootline" style="background:#F6F3FE"><b>拆解</b><br><span style="font-size:15px;color:#5B3FA8"><b>' + d.w + '</b> = ' + d.a.map(a => '<b>' + a.k + '</b>（' + (a.cn || typeCn[a.t]) + '）').join(' + ') + '</span></div>' +
+      (d.st ? '<div class="rootline" style="border-left:3px solid #B794F4">📖 ' + d.st + '</div>' : '') +
+      '<div class="rootline"><b>各成分</b><br>' + d.a.map(a => '<span class="chip ' + a.t + '">' + a.k + '</span> ' + typeCn[a.t] + (a.cn ? '：' + a.cn : '') + (a.o ? ' <span style="color:#94a3b8">(' + a.o + ')</span>' : '')).join('<br>') + '</div>'
+      : '<div class="rootline" style="color:#94a3b8">这个词没有常见词根词缀，直接背。</div>') +
     (d.e ? '<div class="ex">' + d.e + '<br>' + d.ez + '</div>' : '') +
     (d.a.length ? '<div class="rootline" style="margin-top:8px"><b>同根词</b>：' + d.a.slice(0, 1).flatMap(a => (rootIdx[a.k] || []).filter(x => x.w !== d.w).slice(0, 6).map(x => x.w)).join('、') + '</div>' : '');
   $('mask').classList.add('on');
